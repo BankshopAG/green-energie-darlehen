@@ -33,19 +33,20 @@
     display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;}
   header.top p{position:relative;margin:9px 0 0;opacity:.9;font-size:12.5px;color:#eafaf0;}
   /* ---- Produkt-Farbkacheln (Direktzugriff) ---- */
-  .prodtiles{position:absolute;top:14px;right:14px;z-index:5;display:flex;gap:7px;}
-  .ptile{position:relative;width:30px;height:30px;border-radius:8px;border:2px solid rgba(255,255,255,.55);cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .12s,border-color .12s,box-shadow .12s;opacity:.9;}
-  .ptile:hover{transform:translateY(-1px) scale(1.06);opacity:1;box-shadow:0 4px 12px rgba(0,0,0,.28);}
+  /* Produkt-Farbwürfel: fest oben rechts, bleiben beim Scrollen sichtbar */
+  .prodtiles{position:fixed;top:10px;right:10px;z-index:250;display:flex;gap:6px;padding:5px 6px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(120,135,155,.28);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.16);}
+  .ptile{position:relative;width:26px;height:26px;border-radius:6px;border:1.5px solid rgba(255,255,255,.92);cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .12s,box-shadow .12s;}
+  .ptile:hover{transform:translateY(-1px);box-shadow:0 3px 9px rgba(0,0,0,.25);}
   .ptile.g{background:#159d57;} .ptile.a{background:#2b8fd6;} .ptile.b{background:#7a4fd0;} .ptile.t{background:#e8590c;}
-  .ptile.active{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.3);opacity:1;}
-  .ptile.picked::after{content:"●";position:absolute;top:-5px;right:-5px;font-size:9px;color:#fff;background:#1b2a20;border-radius:50%;width:12px;height:12px;line-height:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4);}
-  .ptile .ptip{position:absolute;top:38px;right:0;z-index:20;min-width:190px;background:#fff;color:#1b2a20;border:1px solid var(--line);border-radius:9px;padding:9px 11px;box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:11.5px;font-weight:500;line-height:1.5;text-align:left;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .13s,transform .13s,visibility .13s;pointer-events:none;}
+  .ptile.active{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1b2a20;}
+  .ptile.picked::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#1b2a20;border:1.5px solid #fff;}
+  .ptile .ptip{position:absolute;top:34px;right:0;z-index:20;min-width:196px;background:#fff;color:#1b2a20;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:11.5px;font-weight:500;line-height:1.55;text-align:left;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .13s,transform .13s,visibility .13s;pointer-events:none;}
   .ptile:hover .ptip{opacity:1;visibility:visible;transform:translateY(0);}
-  .ptile .ptip .pt-h{font-weight:800;font-size:12px;margin-bottom:3px;display:block;}
+  .ptile .ptip .pt-h{font-weight:800;font-size:12.5px;margin-bottom:4px;display:block;color:#0f1b14;}
   .ptile .ptip .pt-r{display:flex;justify-content:space-between;gap:14px;} .ptile .ptip .pt-r b{font-weight:700;}
-  .ptile .ptip .pt-go{margin-top:5px;padding-top:5px;border-top:1px dashed #d7e0ea;color:#5a6b7d;font-weight:700;font-size:10.5px;}
-  @media(max-width:560px){.prodtiles{top:10px;right:10px;gap:5px;} .ptile{width:26px;height:26px;font-size:12px;} .ptile .ptip{right:-4px;min-width:170px;}}
-  @media(max-width:560px){.brandname .bn-strong{font-size:21px;} .brandname .bn-light{font-size:15px;} .brandname .bn-sep{margin:0 6px;}}
+  .ptile .ptip .pt-go{margin-top:6px;padding-top:6px;border-top:1px dashed #d7e0ea;color:#5a6b7d;font-weight:700;font-size:10.5px;}
+  @media(max-width:560px){.prodtiles{top:8px;right:8px;gap:5px;padding:4px 5px;} .ptile{width:23px;height:23px;} .ptile .ptip{min-width:170px;}
+    header.top{padding-right:112px;} .brandname .bn-strong{font-size:21px;} .brandname .bn-light{font-size:15px;} .brandname .bn-sep{margin:0 6px;}}
 
   .stepper{display:flex;gap:10px;margin:18px 0;}
   .step{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
@@ -2921,7 +2922,9 @@ function readAdminForm(){
   ['alt','bkm','turbo'].forEach(prod=>{ const arr=[]; document.querySelectorAll('#adminBody input[data-emp][data-prod="'+prod+'"]').forEach(el=>{ if(el.checked) arr.push(el.dataset.emp); }); CFG[prod].allowed=arr; });
 }
 /* ====== Admin-Code (6-stellige PIN) ====== */
-const PIN_KEY='darlehenAdminPin';
+const PIN_KEY='darlehenAdminPin2';                 // Schlüssel für geräteeigene Code-Änderung
+const PIN_DEFAULT_HASH='49f736e0da67a';            // fest hinterlegter Basis-Code (gilt überall, bis auf einem Gerät geändert)
+function storedPin(){ return localStorage.getItem(PIN_KEY) || PIN_DEFAULT_HASH; }
 // Kompakter, nicht umkehrbarer Hash (cyrb53) mit Salt – der Code steht so nicht im Klartext.
 function pinHash(s){
   let h1=0xdeadbeef, h2=0x41c6ce57; const str='ged-admin::'+s;
@@ -2956,25 +2959,21 @@ function pinModal(opts){
     ov.onclick=e=>{ if(e.target===ov){ cleanup(); resolve(null); } };
   });
 }
-// Zugang zum Adminbereich: beim ersten Mal Code festlegen, danach Code abfragen.
+// Zugang zum Adminbereich: Code wird immer abgefragt (fester Basis-Code, bis auf diesem Gerät geändert).
 async function requestAdmin(){
-  const stored=localStorage.getItem(PIN_KEY);
-  if(!stored){
-    const p=await pinModal({title:'🔑 Admin-Code festlegen', sub:'Legen Sie einen 6-stelligen Zahlencode fest. Er wird künftig für den Zugang benötigt.', confirm:true});
-    if(p===null) return false;
-    localStorage.setItem(PIN_KEY, pinHash(p));
-    return true;
-  }
+  const stored=storedPin();
   const p=await pinModal({title:'🔒 Admin-Code eingeben', sub:'Bitte geben Sie den 6-stelligen Zahlencode ein.', confirm:false, validate:v=> pinHash(v)===stored?null:'Falscher Code – bitte erneut versuchen.'});
   return p!==null;
 }
+// Nur im eingeloggten Admin: aktuellen Code bestätigen, dann neuen festlegen (gilt auf diesem Gerät).
 async function changePin(){
-  const stored=localStorage.getItem(PIN_KEY);
-  if(stored){ const cur=await pinModal({title:'Aktuellen Code eingeben', sub:'Zur Bestätigung bitte den aktuellen Code eingeben.', confirm:false, validate:v=> pinHash(v)===stored?null:'Falscher Code.'}); if(cur===null) return; }
-  const np=await pinModal({title:'Neuen Code festlegen', sub:'Neuen 6-stelligen Code zweimal eingeben.', confirm:true});
+  const stored=storedPin();
+  const cur=await pinModal({title:'Aktuellen Code eingeben', sub:'Zur Bestätigung bitte den aktuellen Code eingeben.', confirm:false, validate:v=> pinHash(v)===stored?null:'Falscher Code.'});
+  if(cur===null) return;
+  const np=await pinModal({title:'Neuen Code festlegen', sub:'Neuen 6-stelligen Code zweimal eingeben. Er gilt auf diesem Gerät.', confirm:true});
   if(np===null) return;
   localStorage.setItem(PIN_KEY, pinHash(np));
-  const m=$('adminMsg'); m.textContent='✓ Admin-Code geändert.'; m.style.color='var(--green)'; setTimeout(()=>{m.textContent='';},2500);
+  const m=$('adminMsg'); m.textContent='✓ Admin-Code geändert (dieses Gerät).'; m.style.color='var(--green)'; setTimeout(()=>{m.textContent='';},2500);
 }
 $('adminCog').addEventListener('click', async ()=>{ if(await requestAdmin()){ renderAdmin(); $('adminOverlay').classList.remove('hidden'); } });
 $('adminChangePin').addEventListener('click',()=>changePin());
