@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bankshop – Green Energie Darlehen · Modernisierungs-Check</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root{
+    --ink:#12261a; --muted:#5b6f62; --line:#dcebe1;
+    --brand:#159d57; --brand2:#0c7a41; --brandink:#0b6b39; --brandsoft:#e9f8ef;
+    --accent:#f5a623; --accentsoft:#fff6e2; --accentink:#a5670a;
+    --sun:#f7c948; --leaf:#7bc86c;
+    --green:#1f9d55; --greenbg:#e8f7ee; --amber:#b7791f; --amberbg:#fdf5e2;
+    --red:#c0392b; --redbg:#fdeceb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);line-height:1.45;padding:22px;
+    background:linear-gradient(165deg,#f1fbf4 0%,#e6f6ec 55%,#fdf7e6 100%);
+    background-attachment:fixed;min-height:100vh;}
+  .wrap{max-width:900px;margin:0 auto;}
+  header.top{position:relative;overflow:hidden;border-radius:16px;padding:22px 26px;color:#fff;
+    background:linear-gradient(125deg,var(--brand) 0%,var(--brand2) 70%);box-shadow:0 10px 26px rgba(12,122,65,.28);}
+  header.top .sun{position:absolute;top:-38px;right:-30px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,rgba(247,201,72,.95),rgba(245,166,35,.35) 60%,transparent 72%);}
+  .brandname{position:relative;font-weight:800;letter-spacing:.3px;line-height:1.25;}
+  .brandname .leaf{font-size:22px;margin-right:6px;}
+  .brandname .bn-strong{font-size:24px;}
+  .brandname .bn-sep{opacity:.6;margin:0 9px;font-weight:400;}
+  .brandname .bn-light{font-size:18px;font-weight:500;opacity:.96;}
+  header.top .prod{position:relative;margin:10px 0 0;font-weight:800;font-size:15px;letter-spacing:.3px;
+    display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;}
+  header.top p{position:relative;margin:9px 0 0;opacity:.9;font-size:12.5px;color:#eafaf0;}
+  @media(max-width:560px){.brandname .bn-strong{font-size:21px;} .brandname .bn-light{font-size:15px;} .brandname .bn-sep{margin:0 6px;}}
+
+  .stepper{display:flex;gap:10px;margin:18px 0;}
+  .step{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:12px 16px;font-size:13px;color:var(--muted);box-shadow:0 1px 4px rgba(20,70,40,.05);}
+  .step .no{width:26px;height:26px;border-radius:50%;background:#eef5f0;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;}
+  .step.active{border-color:var(--brand);box-shadow:0 4px 14px rgba(21,157,87,.16);}
+  .step.active .no{background:var(--brand);color:#fff;}
+  .step.done .no{background:var(--green);color:#fff;}
+  .step b{color:var(--ink);}
+  @media(max-width:560px){
+    .stepper{gap:6px;}
+    .step{padding:9px 6px;font-size:11.5px;gap:7px;justify-content:center;}
+    .step .no{width:22px;height:22px;font-size:12px;}
+    .step .ssub{display:none;}
+  }
+  @media(max-width:380px){ .step b{font-size:10.5px;} .step{padding:8px 3px;} }
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;
+    box-shadow:0 3px 14px rgba(20,70,40,.06);}
+  .card h2{margin:0 0 4px;font-size:15px;letter-spacing:.2px;color:var(--brandink);}
+  .card .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:#2b3d31;}
+  .field .hint{font-weight:400;color:var(--muted);font-size:11.5px;}
+  .need{color:var(--accent);font-weight:800;margin-left:3px;}
+  .req{color:var(--red);font-weight:800;margin-left:3px;}
+  input.invalid,select.invalid{border-color:var(--red) !important;background:#fdeceb;}
+  input[type=number],input[type=text],select{width:100%;padding:9px 11px;border:1px solid var(--line);
+    border-radius:9px;font-size:14px;background:#fff;color:var(--ink);}
+  input[type=file]{width:100%;font-size:12.5px;color:var(--muted);}
+  input[readonly]{background:#eef4f0;color:#5b6f62;cursor:default;}
+  input:focus,select:focus{outline:2px solid rgba(21,157,87,.22);border-color:var(--brand);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  @media(max-width:560px){.row3{grid-template-columns:1fr;}}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;background:#f8fdfa;}
+  legend{font-size:12px;font-weight:800;color:var(--brandink);text-transform:uppercase;letter-spacing:.5px;padding:0 6px;}
+  .slider-val{float:right;font-weight:800;color:var(--brand);}
+  .slider-val.warn{color:var(--accentink);} .slider-val.red{color:var(--red);}
+  input[type=range]{width:100%;accent-color:var(--brand);height:26px;}
+  input[type=range].red{accent-color:var(--red);}
+  input[type=range].warn{accent-color:var(--accent);}
+
+  .condbox{display:flex;gap:14px;flex-wrap:wrap;background:var(--brandsoft);border:1px solid #c4e9d3;border-radius:11px;padding:12px 15px;margin-bottom:4px;}
+  .condbox .c{display:flex;flex-direction:column;line-height:1.2;}
+  .condbox .c .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);}
+  .condbox .c .v{font-size:16px;font-weight:800;color:var(--brandink);font-variant-numeric:tabular-nums;}
+
+  .agebadge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;
+    background:var(--greenbg);color:var(--green);border:1px solid #b6e3c6;}
+  .agebadge.warn{background:var(--amberbg);color:var(--accentink);border-color:#eddba0;}
+  .agebadge.red{background:var(--redbg);color:var(--red);border-color:#f3c4c0;}
+
+  .vorhaben{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;}
+  @media(max-width:640px){.vorhaben{grid-template-columns:1fr;}}
+  .vorhaben label{display:flex;align-items:flex-start;gap:9px;font-size:12.8px;color:#2b3d31;font-weight:600;
+    background:#f8fdfa;border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;}
+  .vorhaben label:hover{border-color:var(--leaf);background:#f2fbf5;}
+  .vorhaben input{width:auto;margin-top:2px;accent-color:var(--brand);}
+
+  .verdict{border-radius:12px;padding:14px 16px;margin-bottom:12px;font-weight:800;font-size:15px;
+    display:flex;align-items:center;gap:12px;}
+  .verdict .icon{font-size:24px;line-height:1;}
+  .v-green{background:var(--greenbg);color:var(--green);border:1px solid #b6e3c6;}
+  .v-amber{background:var(--amberbg);color:var(--amber);border:1px solid #eddba0;}
+  .v-red{background:var(--redbg);color:var(--red);border:1px solid #f3c4c0;}
+  .adjust{background:var(--accentsoft);border:1px solid #f6d9a6;border-radius:10px;padding:12px 14px;margin-top:4px;
+    font-size:13px;color:var(--accentink);display:none;}
+  .adjust button{margin-top:8px;}
+  table.detail{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+  table.detail td{padding:6px 4px;border-bottom:1px solid var(--line);color:#2b3d31;}
+  table.detail td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);}
+  table.detail tr.total td{border-top:2px solid #bfe2cc;border-bottom:none;font-weight:800;padding-top:9px;}
+  table.detail tr.sub td{color:var(--muted);font-weight:500;font-size:12px;}
+  table.detail tr.sub td:last-child{font-weight:600;color:#2b3d31;}
+  ul.msgs{list-style:none;padding:0;margin:12px 0 0;}
+  ul.msgs li{font-size:12.7px;padding:8px 11px;border-radius:9px;margin-bottom:6px;border:1px solid transparent;}
+  li.err{background:var(--redbg);color:#96271c;border-color:#f3c4c0;}
+  li.warn{background:var(--amberbg);color:#7d5410;border-color:#eddba0;}
+  li.ok{background:var(--greenbg);color:#1c6b3c;border-color:#b6e3c6;}
+
+  details.amort{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#f8fdfa;}
+  details.amort summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brandink);padding:6px 0;}
+  .amortscroll{max-height:280px;overflow:auto;margin-top:8px;}
+  table.amort{width:100%;border-collapse:collapse;font-size:12px;}
+  table.amort th{position:sticky;top:0;background:var(--brandsoft);color:var(--brandink);font-size:11px;
+    text-transform:uppercase;letter-spacing:.3px;padding:6px 6px;text-align:right;border-bottom:1px solid var(--line);}
+  table.amort th:first-child,table.amort td:first-child{text-align:left;}
+  table.amort td{padding:5px 6px;border-bottom:1px solid #eef5f0;text-align:right;font-variant-numeric:tabular-nums;}
+
+  button.cta{width:100%;padding:13px;border:none;border-radius:11px;color:#fff;font-size:14.5px;font-weight:800;
+    cursor:pointer;margin-top:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    box-shadow:0 6px 18px rgba(21,157,87,.3);}
+  button.cta:hover{filter:brightness(1.06);}
+  button.cta:disabled{background:#c6d6cc;color:#fff;cursor:not-allowed;box-shadow:none;}
+  button.green{background:linear-gradient(135deg,#25a862,var(--green));box-shadow:0 6px 18px rgba(31,157,85,.28);}
+  button.ghost{background:#fff;border:1px solid var(--brand);color:var(--brandink);padding:9px 13px;
+    border-radius:9px;font-weight:700;cursor:pointer;font-size:12.5px;}
+  button.ghost:hover{background:var(--brandsoft);}
+  .foot{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.5;}
+  .knhead{font-size:13px;font-weight:800;color:var(--brandink);margin:2px 0 8px;text-transform:uppercase;letter-spacing:.4px;}
+  .subhead{font-size:12.5px;font-weight:800;color:#2b3d31;margin:14px 0 6px;padding-top:10px;border-top:1px dashed var(--line);}
+  .hidden{display:none !important;}
+  .lockmsg{font-size:12.5px;color:var(--muted);margin-top:8px;}
+  .doc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#f8fdfa;}
+  .doc .dl{font-size:13.5px;font-weight:700;color:#2b3d31;margin-bottom:2px;}
+  .doc .dd{font-size:11.7px;color:var(--muted);margin-bottom:8px;}
+  .doc .cnt{font-size:11.5px;font-weight:700;margin-top:4px;}
+  .cnt.ok{color:var(--green);} .cnt.miss{color:var(--accentink);}
+  .pdfstatus{font-size:13px;margin-top:10px;font-weight:700;}
+
+  .knwrap{display:grid;grid-template-columns:1fr;gap:0 18px;}
+  .knwrap.two{grid-template-columns:1fr 1fr;}
+  @media(max-width:560px){.knwrap.two{grid-template-columns:1fr;}}
+  #kn2col{display:none;}
+  .knwrap.two #kn2col{display:block;}
+
+  .resultbar{position:sticky;bottom:14px;z-index:30;margin-top:20px;display:flex;align-items:center;gap:18px;
+    padding:12px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 26px rgba(20,70,40,.16);}
+  .resultbar .dot{width:12px;height:12px;border-radius:50%;background:var(--green);flex:none;}
+  .rb-status{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;white-space:nowrap;}
+  .rb-kpi{display:flex;flex-direction:column;line-height:1.15;}
+  .rb-kpi .rb-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+  .rb-kpi .rb-num{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .resultbar .spacer{flex:1;}
+  .resultbar button.cta{width:auto;margin:0;padding:11px 22px;}
+  .rb-green .dot{background:var(--green);} .rb-amber .dot{background:var(--accent);} .rb-red .dot{background:var(--red);}
+  .rb-green #rbText{color:var(--green);} .rb-amber #rbText{color:var(--accentink);} .rb-red #rbText{color:var(--red);}
+  @media(max-width:640px){.resultbar{flex-wrap:wrap;gap:12px 16px;bottom:8px;} .resultbar button.cta{width:100%;}}
+  .sectionflow{max-width:760px;margin:0 auto;}
+
+  .siglabel{font-size:12.5px;font-weight:700;color:#2b3d31;margin:6px 0 4px;}
+  .sigpad{width:100%;height:150px;border:1px dashed #a9cbb6;border-radius:10px;background:#fbfefc;touch-action:none;cursor:crosshair;}
+  .check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#2b3d31;margin:8px 0;}
+  .check input{width:auto;margin-top:2px;}
+  a.link{color:var(--brand);font-weight:600;text-decoration:none;}
+  a.link:hover{text-decoration:underline;}
+  .sitefoot{max-width:760px;margin:6px auto 0;text-align:center;font-size:11.5px;color:var(--muted);padding:14px;}
+  .sitefoot a{color:var(--brand);text-decoration:none;margin:0 6px;font-weight:600;}
+
+  /* ---- Adminbereich ---- */
+  .admincog{position:fixed;top:14px;right:14px;z-index:200;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.14);font-size:13px;color:#33415a;}
+  .admincog:hover{background:#f3f6fa;}
+  .adminoverlay{position:fixed;inset:0;z-index:300;background:rgba(15,25,20,.55);overflow:auto;padding:20px;}
+  .adminoverlay.hidden{display:none;}
+  .adminbox{max-width:1240px;margin:0 auto;background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  .adminbox h2{margin:0 0 2px;font-size:17px;color:#17233a;}
+  .adminbox .asub{color:var(--muted);font-size:12.5px;margin:0 0 14px;}
+  .admincols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  @media(max-width:1000px){.admincols{grid-template-columns:1fr 1fr;}}
+  @media(max-width:560px){.admincols{grid-template-columns:1fr;}}
+  .admincol{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb;}
+  .admincol h3{margin:0 0 8px;font-size:13px;line-height:1.25;}
+  .admincol .af{margin-bottom:7px;}
+  .admincol .af.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .admincol .af label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+  .admincol .af input,.admincol .af select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff;}
+  .admincol .ahead{font-size:10.5px;font-weight:800;color:#5d6b82;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px;border-top:1px dashed var(--line);padding-top:8px;}
+  .admincol .emp{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;}
+  .admincol .emp label{display:flex;align-items:center;gap:4px;font-weight:500;text-transform:none;letter-spacing:0;}
+  .admincol .emp input{width:auto;}
+  .admincol .crit{font-size:11px;color:#4a5a50;line-height:1.45;}
+  .admincol .crit b{color:#2b3d31;}
+  .admincol.g{border-top:3px solid var(--brand);} .admincol.a{border-top:3px solid var(--alt);} .admincol.b{border-top:3px solid var(--bkm);} .admincol.t{border-top:3px solid var(--turbo);}
+  .adminbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;}
+  .adminbtns .cta{width:auto;margin:0;padding:11px 20px;}
+  .adminmsg{font-size:12.5px;font-weight:700;margin-left:6px;}
+
+  /* ---- Alternativprodukt (hellblau) ---- */
+  :root{ --alt:#2b8fd6; --alt2:#1f6fb0; --altink:#175a92; --altbg:#e8f2fc; --altborder:#bcdcf5; }
+  .altcard{border:1.5px solid var(--altborder);background:linear-gradient(180deg,#f4f9fe,#eef5fd);}
+  .altcard h2{color:var(--altink);}
+  .altcard .condbox{background:var(--altbg);border-color:var(--altborder);}
+  .altcard .condbox .c .v{color:var(--altink);}
+  .altcard input[type=range]{accent-color:var(--alt);}
+  .altnote{background:var(--altbg);border:1px solid var(--altborder);border-radius:10px;padding:11px 13px;font-size:12.3px;color:#28536f;margin-top:10px;line-height:1.5;}
+  .altbadge{display:inline-flex;align-items:center;gap:6px;background:var(--alt);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;}
+  button.altcta{background:linear-gradient(135deg,var(--alt),var(--alt2));box-shadow:0 6px 18px rgba(43,143,214,.3);}
+  .rb-alt .dot{background:var(--alt);} .rb-alt #rbText{color:var(--altink);}
+  table.detail.alt tr.total td{border-top-color:var(--altborder);}
+
+  /* Umschaltleiste */
+  .switchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;
+    background:var(--altbg);border:1px solid var(--altborder);border-radius:12px;padding:10px 16px;margin:14px 0 0;}
+  .switchbar .switchtxt{font-size:13px;color:var(--altink);font-weight:600;}
+  .switchbar button.ghost{border-color:var(--alt);color:var(--altink);}
+  .switchbar button.ghost:hover{background:#fff;}
+
+  /* === Kompletter Blau-Modus (Alternativprodukt) === */
+  body.altmode{
+    --brand:#2b8fd6; --brand2:#1f6fb0; --brandink:#175a92; --brandsoft:#e8f2fc; --line:#cfe3f5;
+    background:linear-gradient(165deg,#eef6fd 0%,#e3eefb 55%,#eef4fd 100%);
+  }
+  body.altmode header.top .sun{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.32),transparent 70%);}
+  body.altmode button.cta{background:linear-gradient(135deg,var(--alt),var(--alt2));box-shadow:0 6px 18px rgba(43,143,214,.3);}
+  body.altmode .altcard{border-color:#a9d2f2;}
+
+  /* ---- Drittes Produkt: Blanko-Darlehen BKM (violett) ---- */
+  :root{ --bkm:#7a4fd0; --bkm2:#5d34ad; --bkmink:#4a2a91; --bkmbg:#f1ebfc; --bkmborder:#dcccf6; }
+  .bkmcard{border:1.5px solid var(--bkmborder);background:linear-gradient(180deg,#f8f4fe,#f2ecfc);}
+  .bkmcard h2{color:var(--bkmink);}
+  .bkmcard .condbox{background:var(--bkmbg);border-color:var(--bkmborder);}
+  .bkmcard .condbox .c .v{color:var(--bkmink);}
+  .bkmcard input[type=range]{accent-color:var(--bkm);}
+  .bkmnote{background:var(--bkmbg);border:1px solid var(--bkmborder);border-radius:10px;padding:11px 13px;font-size:12.3px;color:#4a3570;margin-top:10px;line-height:1.5;}
+  .bkmbadge{display:inline-flex;align-items:center;gap:6px;background:var(--bkm);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;}
+  .rb-bkm .dot{background:var(--bkm);} .rb-bkm #rbText{color:var(--bkmink);}
+  .switchbar.bkm{background:var(--bkmbg);border-color:var(--bkmborder);}
+  .switchbar.bkm .switchtxt{color:var(--bkmink);}
+  .switchbar.bkm button.ghost{border-color:var(--bkm);color:var(--bkmink);}
+  body.bkmmode{
+    --brand:#7a4fd0; --brand2:#5d34ad; --brandink:#4a2a91; --brandsoft:#f1ebfc; --line:#e0d2f7;
+    background:linear-gradient(165deg,#f6f1fe 0%,#efe7fb 55%,#f5f0fe 100%);
+  }
+  body.bkmmode header.top .sun{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.30),transparent 70%);}
+  body.bkmmode button.cta{background:linear-gradient(135deg,var(--bkm),var(--bkm2));box-shadow:0 6px 18px rgba(122,79,208,.3);}
+  body.bkmmode .bkmcard{border-color:#c9b4ef;}
+
+  /* ---- Viertes Produkt: Wohndarlehen Turbo (orange) ---- */
+  :root{ --turbo:#e8590c; --turbo2:#c2410c; --turboink:#9a3412; --turbobg:#fff3e9; --turboborder:#f7d3b3; }
+  .turbocard{border:1.5px solid var(--turboborder);background:linear-gradient(180deg,#fff8f2,#fff2e8);}
+  .turbocard h2{color:var(--turboink);}
+  .turbocard .condbox{background:var(--turbobg);border-color:var(--turboborder);}
+  .turbocard .condbox .c .v{color:var(--turboink);}
+  .turbocard input[type=range],.turbocard select:focus{accent-color:var(--turbo);}
+  .turbonote{background:var(--turbobg);border:1px solid var(--turboborder);border-radius:10px;padding:11px 13px;font-size:12.3px;color:#7a3410;margin-top:10px;line-height:1.5;}
+  .turbobadge{display:inline-flex;align-items:center;gap:6px;background:var(--turbo);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;}
+  .rb-turbo .dot{background:var(--turbo);} .rb-turbo #rbText{color:var(--turboink);}
+  .switchbar.turbo{background:var(--turbobg);border-color:var(--turboborder);}
+  .switchbar.turbo .switchtxt{color:var(--turboink);}
+  .switchbar.turbo button.ghost{border-color:var(--turbo);color:var(--turboink);}
+  body.turbomode{
+    --brand:#e8590c; --brand2:#c2410c; --brandink:#9a3412; --brandsoft:#fff3e9; --line:#f4d8be;
+    background:linear-gradient(165deg,#fff6ef 0%,#fdeee2 55%,#fff5ec 100%);
+  }
+  body.turbomode header.top .sun{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.33),transparent 70%);}
+  body.turbomode button.cta{background:linear-gradient(135deg,var(--turbo),var(--turbo2));box-shadow:0 6px 18px rgba(232,89,12,.3);}
+  body.turbomode .turbocard{border-color:#efb98a;}
+</style>
+</head>
+<body>
+<button class="admincog" id="adminCog">⚙️ Admin</button>
+<div class="adminoverlay hidden" id="adminOverlay">
+  <div class="adminbox">
+    <h2>⚙️ Adminbereich – Konditionen &amp; Kriterien der vier Darlehen</h2>
+    <p class="asub">Zinsvorgaben und Grenzen anpassen – die Änderungen wirken sofort im Rechner und werden lokal gespeichert (bis zum nächsten Mal). „Auf Standard zurücksetzen" stellt die Werksvorgaben wieder her.</p>
+    <div class="admincols" id="adminBody"></div>
+    <div class="adminbtns">
+      <button class="cta green" id="adminApply">Speichern &amp; Anwenden</button>
+      <button class="ghost" id="adminReset">Auf Standard zurücksetzen</button>
+      <button class="ghost" id="adminClose">Schließen</button>
+      <span class="adminmsg" id="adminMsg"></span>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="sun"></div>
+    <div class="brandname"><span class="leaf" id="brandLeaf">🌿</span><span class="bn-strong">Bankshop</span><span class="bn-sep">–</span><span class="bn-light">Vermittlung von Bankdienstleistungen</span></div>
+    <div class="prod" id="prodChip">☀️ Green Energie Darlehen</div>
+    <p>Modernisierungs-Check &nbsp;·&nbsp; Schritt 1 Machbarkeit &nbsp;·&nbsp; Schritt 2 Antragsdaten &nbsp;·&nbsp; Schritt 3 Unterlagen</p>
+  </header>
+
+  <div class="switchbar hidden" id="switchBar">
+    <span class="switchtxt" id="switchTxt">Sie sind in einem anderen Produkt – andere Konditionen &amp; Unterlagen.</span>
+    <button class="ghost" id="backToGreen">← Zurück zum Green Energie Darlehen</button>
+  </div>
+
+  <div class="stepper">
+    <div class="step active" id="stepTab1"><span class="no">1</span><span><b>Quick-Check</b><span class="ssub"><br>Machbarkeit &amp; Rate</span></span></div>
+    <div class="step" id="stepTab2"><span class="no">2</span><span><b>Erfassung</b><span class="ssub"><br>Antragsdaten</span></span></div>
+    <div class="step" id="stepTab3"><span class="no">3</span><span><b>Unterlagen</b><span class="ssub"><br>Upload &amp; PDF</span></span></div>
+  </div>
+
+  <!-- ==================== SCHRITT 1 ==================== -->
+  <div id="step1">
+    <div class="sectionflow">
+      <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px">
+        <div style="font-size:13px;font-weight:700;color:var(--brandink);white-space:nowrap">Gespeicherten Antrag laden</div>
+        <input type="file" id="loadFile" accept="application/json,.json" style="flex:1;min-width:180px">
+        <span class="pdfstatus" id="loadStatus" style="margin:0"></span>
+      </div>
+
+      <div class="card" id="eckGreen">
+        <h2>☀️ Green Energie Darlehen – Eckdaten</h2>
+        <p class="sub">Zweckgebundenes Modernisierungsdarlehen für energetische Maßnahmen an eigener Immobilie.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Green-Sollzins</span><span class="v" id="eckG_soll">5,54 %</span></div>
+          <div class="c"><span class="l">Green-Effektivzins</span><span class="v" id="eckG_eff">5,68 %</span></div>
+          <div class="c"><span class="l">Green-Betrag</span><span class="v" id="eckG_betrag">10.000 – 75.000 €</span></div>
+          <div class="c"><span class="l">Laufzeit</span><span class="v">24 – 240 Monate</span></div>
+          <div class="c"><span class="l">Alter / Endalter</span><span class="v">18 – 75 / max. 80</span></div>
+        </div>
+      </div>
+      <div class="card altcard hidden" id="eckAlt">
+        <h2>💙 Modernisierungs-Privatdarlehen – Eckdaten</h2>
+        <p class="sub">Zweckgebundenes Modernisierungsdarlehen für Maßnahmen an eigener Immobilie – bundesweit verfügbar (Sondervereinbarung).</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckA_soll">7,10 %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v" id="eckA_betrag">25.000 – 100.000 €</span></div>
+          <div class="c"><span class="l">Laufzeit</span><span class="v">10 – 20 Jahre</span></div>
+          <div class="c"><span class="l">Zinsbindung</span><span class="v">10 Jahre</span></div>
+          <div class="c"><span class="l">HHR-Überschuss</span><span class="v">≥ 0 €</span></div>
+        </div>
+      </div>
+      <div class="card bkmcard hidden" id="eckBkm">
+        <h2>💜 Blanko-Darlehen (BKM) – Eckdaten</h2>
+        <p class="sub">Sofortdarlehen ohne Grundschuld – nimmt auch <b>Selbständige</b> (aktiv im Bestand seit ≥ 24 Monaten). Verwendung: Renovierung/Modernisierung, Ablösung wohnwirtschaftlicher Darlehen.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckB_soll">7,00 %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v" id="eckB_betrag">5.000 – 50.000 €</span></div>
+          <div class="c"><span class="l">energ. Abschlag</span><span class="v">−0,90 %</span></div>
+          <div class="c"><span class="l">Gesamtlaufzeit</span><span class="v">13 J + 1 Monat</span></div>
+          <div class="c"><span class="l">Sicherheit</span><span class="v">ohne Grundschuld</span></div>
+        </div>
+      </div>
+      <div class="card turbocard hidden" id="eckTurbo">
+        <h2>🔶 Wohndarlehen Turbo – Eckdaten</h2>
+        <p class="sub">Baufinanzierung für Modernisierung/Renovierung ohne Grundbuchsicherung – die lange Laufzeit senkt die Rate, wenn die Haushaltsrechnung sonst knapp ist. Nur Eigentümer, keine Selbständigen.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckT_soll">6,00 %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v" id="eckT_betrag">50.000 – 75.000 €</span></div>
+          <div class="c"><span class="l">Constant 10</span><span class="v">ca. 12 Jahre</span></div>
+          <div class="c"><span class="l">Constant 15</span><span class="v">ca. 22 Jahre</span></div>
+          <div class="c"><span class="l">Alter</span><span class="v">vor dem 60. Lj.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick-Check – Antragsteller &amp; Einkommen</h2>
+        <p class="sub" id="qcEmployNote">Zulässig: Arbeiter, Angestellte, Beamte, Rentner. Auszubildende nur als 2. Kreditnehmer. Selbständige/Freiberufler, Zeitarbeit und Grenzgänger sind nicht möglich.</p>
+        <div class="field">
+          <label>Antragstellung mit</label>
+          <select id="antragTyp"><option value="1">1 Person</option><option value="2">2 Personen</option></select>
+        </div>
+        <div class="knwrap" id="knwrap">
+          <div class="kncol">
+            <div class="knhead">1. Kreditnehmer</div>
+            <div class="field"><label>Beschäftigungsart</label><select id="statusKN1"></select></div>
+            <div class="field"><label>Branche des Arbeitgebers</label><select id="brancheKN1"></select></div>
+            <div class="field"><label>Alter <span class="slider-val" id="alterKN1Val">45 J.</span><span class="agebadge" id="alterKN1Badge"></span></label>
+              <input type="range" id="alterKN1" min="18" max="90" step="1" value="45"></div>
+            <div class="field"><label>Nettoeinkommen / Monat (€)</label><input type="number" id="nettoKN1" value="2600"></div>
+            <div class="field" style="margin-top:6px;border-top:1px dashed var(--line);padding-top:10px">
+              <label>Nebeneinkünfte monatlich (€) <span class="hint">Ansatz 100 %, nur bis 67 J.</span></label><input type="number" id="nebenKN1" value="0"></div>
+            <div class="field"><label>Art des Nebeneinkommens</label><select id="nebenKN1Art"></select></div>
+          </div>
+          <div class="kncol" id="kn2col">
+            <div class="knhead">2. Kreditnehmer</div>
+            <div class="field"><label>Beschäftigungsart</label><select id="statusKN2"></select></div>
+            <div class="field"><label>Branche des Arbeitgebers</label><select id="brancheKN2"></select></div>
+            <div class="field"><label>Alter <span class="slider-val" id="alterKN2Val">45 J.</span><span class="agebadge" id="alterKN2Badge"></span></label>
+              <input type="range" id="alterKN2" min="18" max="90" step="1" value="45"></div>
+            <div class="field"><label>Nettoeinkommen / Monat (€)</label><input type="number" id="nettoKN2" value="0"></div>
+            <div class="field" style="margin-top:6px;border-top:1px dashed var(--line);padding-top:10px">
+              <label>Nebeneinkünfte monatlich (€) <span class="hint">Ansatz 100 %, nur bis 67 J.</span></label><input type="number" id="nebenKN2" value="0"></div>
+            <div class="field"><label>Art des Nebeneinkommens</label><select id="nebenKN2Art"></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🏠 Wohnsituation &amp; Haushalt</h2>
+        <div class="row">
+          <div class="field"><label>Wohnart des Antragstellers</label>
+            <select id="wohnart">
+              <option value="eigentum">Im eigenen Haus / Wohnung</option>
+              <option value="miete">Zur Miete</option>
+              <option value="mietfrei">Mietfrei / bei Eltern / beim AG</option>
+            </select></div>
+          <div class="field"><label>Kinder mit Kindergeld <span class="hint">259 €/Kind angesetzt</span></label><input type="number" id="kinderAnz" value="0" min="0"></div>
+        </div>
+        <div class="field hidden" id="mieteWrap"><label>Monatliche Miete (€) <span class="hint">nur bei Wohnart „Zur Miete" · Ansatz min. 600 €</span></label><input type="number" id="miete" value="0"></div>
+      </div>
+
+      <div class="card">
+        <h2>🏡 Modernisierungsobjekt</h2>
+        <p class="sub">Das Objekt muss sich in Ihrem Eigentum befinden (Mindesthaltedauer 1 Jahr).</p>
+        <div class="row">
+          <div class="field"><label>Immobilie im Eigentum seit</label><input type="text" id="eigentumSeit" placeholder="MM.JJJJ" value=""></div>
+          <div class="field"><label>Nutzung des Objekts</label>
+            <select id="objNutzung"><option value="eigen">Eigengenutzt</option><option value="vermietet">Vermietet</option><option value="beides">Teilweise vermietet</option></select></div>
+        </div>
+        <div class="field hidden" id="mietkaltWrap"><label>Kalt-Mieteinnahmen / Monat (€) <span class="hint">nur bei (teilweise) vermietetem Objekt · Ansatz 75 %</span></label><input type="number" id="mietkalt" value="0"></div>
+      </div>
+
+      <div class="card">
+        <h2>💳 Bestehende Finanzierungen</h2>
+        <p class="sub">Wichtig für die Zuordnung: <b>Nur Raten-/Konsumkredite zählen zur 20×-Verschuldungsgrenze</b>. Immobilienkredite zählen <b>nicht</b> zur Grenze – sie fließen nur in die Haushaltsrechnung.</p>
+
+        <div class="subhead" style="border:none;padding-top:0">Raten-/Konsumkredite <span class="hint">Ratenkredit, Dispo, Kreditkarte, Leasing – zählen zur 20×-Grenze</span></div>
+        <div class="row">
+          <div class="field"><label>Rate / Monat (€)</label><input type="number" id="kreditraten" value="0"></div>
+          <div class="field"><label>Restschuld gesamt (€) <span class="hint">Basis der 20×-Grenze</span></label><input type="number" id="bestSchuld" value="0"></div>
+        </div>
+
+        <div class="subhead">Immobilienfinanzierung <span class="hint">zählt NICHT zur 20×-Grenze – nur Rate wirkt in der Haushaltsrechnung</span></div>
+        <div class="row">
+          <div class="field"><label>Rate / Monat (€)</label><input type="number" id="qc_immoRate" value="0"></div>
+          <div class="field"><label>Restschuld (€) <span class="hint">nur informativ</span></label><input type="number" id="qc_immoRest" value="0"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🔧 Geplante Modernisierungsmaßnahme</h2>
+        <p class="sub">Mindestens eine förderfähige Maßnahme auswählen.</p>
+        <div class="vorhaben" id="vorhabenWrap">
+          <label><input type="checkbox" id="vorh_pv" checked><span>Photovoltaikanlage</span></label>
+          <label><input type="checkbox" id="vorh_glas"><span>Wärmeschutzverglasung inkl. Austausch von Eingangs- und Kellertüren</span></label>
+          <label><input type="checkbox" id="vorh_daemm"><span>Wärmedämmung außen (Fassade / Dach) sowie Wärmedämmung der Kellerdecke</span></label>
+          <label><input type="checkbox" id="vorh_heiz"><span>Austausch alter Heizungsanlagen zur Nutzung erneuerbarer Energie</span></label>
+          <label><input type="checkbox" id="vorh_solar"><span>Solarthermie zur Optimierung bestehender Anlagen (Warmwasser)</span></label>
+          <label><input type="checkbox" id="vorh_erd"><span>Wärmebereitstellung durch Erdwärme</span></label>
+          <label><input type="checkbox" id="vorh_wp"><span>Wärmepumpe</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Wunschfinanzierung</h2>
+        <p class="sub">Betrag, Zins und Laufzeit per Schieberegler einstellen. Green-Rahmen: 10.000 – 75.000 €. Darüber wird das Ergebnis <b>rot</b> (kein Green-Produkt mehr).</p>
+        <div class="field"><label>Wunschsumme <span class="slider-val" id="wunschVal">25.000 €</span></label>
+          <input type="range" id="wunsch" min="5000" max="100000" step="500" value="25000"></div>
+        <div class="row" id="greenCondRow">
+          <div class="field"><label>Sollzins p.a. <span class="slider-val" id="zinsVal">5,54 %</span></label>
+            <input type="range" id="zins" min="3.0" max="12" step="0.01" value="5.54">
+            <div class="hint" style="margin-top:2px">Green-Empfehlung 5,54 % · effektiv <span id="effVal">5,68</span> %</div></div>
+          <div class="field"><label>Laufzeit <span class="slider-val" id="lfzVal">96 Monate</span></label>
+            <input type="range" id="lfz" min="12" max="240" step="6" value="96"></div>
+        </div>
+        <div class="altnote hidden" id="greenCondAltHint">Für Ihre Wunschsumme greift das <b>Modernisierungs-Privatdarlehen</b> – Zins und Laufzeit stellen Sie im blauen Alternativfeld weiter unten ein.</div>
+      </div>
+
+      <div class="card" id="greenErgebnisCard">
+        <h2>Ergebnis-Details</h2>
+        <div class="adjust" id="adjustBox">
+          <span id="adjustText"></span>
+          <div><button class="ghost" id="adjustBtn">Wunschsumme auf machbaren Betrag setzen</button></div>
+        </div>
+        <table class="detail">
+          <tr><td>Wunschsumme</td><td id="dWunsch">–</td></tr>
+          <tr><td>Laufzeit</td><td id="dLfz">–</td></tr>
+          <tr><td>Sollzins / Effektivzins</td><td id="dKond">–</td></tr>
+          <tr><td>Monatsrate</td><td id="dRate">–</td></tr>
+          <tr class="total"><td>Gesamtbetrag</td><td id="dGesamt">–</td></tr>
+        </table>
+        <div class="subhead">Haushaltsrechnung (monatlich)</div>
+        <table class="detail" id="hhrTable"></table>
+        <ul class="msgs" id="msgs"></ul>
+        <details class="amort">
+          <summary>Darlehensverlauf (Monat für Monat) anzeigen</summary>
+          <div class="amortscroll">
+            <table class="amort">
+              <thead><tr><th>Monat</th><th>Rate</th><th>Zins</th><th>Tilgung</th><th>Restschuld</th></tr></thead>
+              <tbody id="amortBody"></tbody>
+            </table>
+          </div>
+          <div class="foot">Vollständig im PDF-Ausdruck enthalten. Beträge in €.</div>
+        </details>
+        <div class="foot">Unverbindliche Vorabprüfung. Sondertilgung möglich: 1 % der Restvaluta p.a. (0,5 % bei Restlaufzeit &lt; 1 Jahr). Maßgeblich ist die finale Kreditentscheidung der Bank.</div>
+      </div>
+
+      <!-- Alternativangebot (erscheint automatisch, wenn Green nicht passt) -->
+      <div class="card altcard hidden" id="altPanel">
+        <h2><span class="altbadge">💙 Alternativangebot</span> &nbsp;Modernisierungs-Privatdarlehen</h2>
+        <p class="sub" id="altReason">Das Green Energie Darlehen passt hier nicht – wir schlagen Ihnen ein alternatives Modernisierungsdarlehen mit anderen Konditionen und Unterlagen vor.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v"><span id="altZinsV">6,80</span> %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v">25.000 – 100.000 €</span></div>
+          <div class="c"><span class="l">Laufzeit</span><span class="v">10 – 20 Jahre</span></div>
+          <div class="c"><span class="l">Zinsbindung</span><span class="v">10 Jahre</span></div>
+          <div class="c"><span class="l">HHR-Grenze</span><span class="v">≥ 0 €</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="field"><label>Sollzins p.a. <span class="slider-val" id="altZinsLbl">6,80 %</span></label>
+            <input type="range" id="altZins" min="4.0" max="10" step="0.01" value="6.80"></div>
+          <div class="field"><label>Laufzeit <span class="slider-val" id="altLfzLbl">240 Monate</span></label>
+            <input type="range" id="altLfz" min="120" max="240" step="12" value="240"></div>
+        </div>
+        <table class="detail alt">
+          <tr><td>Wunschsumme</td><td id="altWunsch">–</td></tr>
+          <tr><td>Laufzeit</td><td id="altLfzD">–</td></tr>
+          <tr><td>Monatsrate</td><td id="altRate">–</td></tr>
+          <tr class="total"><td>Max. mögliche Summe</td><td id="altMax">–</td></tr>
+        </table>
+        <div class="altnote" id="altNote"></div>
+      </div>
+
+      <!-- Blanko-Darlehen BKM (erscheint automatisch, v.a. bei Selbständigen) -->
+      <div class="card bkmcard hidden" id="bkmPanel">
+        <h2><span class="bkmbadge">💜 Blanko-Darlehen</span> &nbsp;Sofortdarlehen (BKM)</h2>
+        <p class="sub" id="bkmReason">Wir schlagen Ihnen das Blanko-Darlehen vor – nimmt auch Selbständige, ohne Grundschuld.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v"><span id="bkmZinsV">6,00</span> %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v">5.000 – 50.000 €</span></div>
+          <div class="c"><span class="l">Gesamtlaufzeit</span><span class="v">13 J + 1 M</span></div>
+          <div class="c"><span class="l">Konstante Rate</span><span class="v">über Gesamtlaufzeit</span></div>
+        </div>
+        <div class="field" style="margin-top:12px"><label>Sollzins p.a. <span class="slider-val" id="bkmZinsLbl">6,00 %</span></label>
+          <input type="range" id="bkmZins" min="3.0" max="10" step="0.01" value="6.00"></div>
+        <table class="detail">
+          <tr><td>Auszahlungsbetrag</td><td id="bkmWunsch">–</td></tr>
+          <tr><td>Phase I – Vorfinanzierung (48 Mon.)</td><td id="bkmP1">–</td></tr>
+          <tr><td>Phase II – Bauspardarlehen (109 Mon.)</td><td id="bkmP2">–</td></tr>
+          <tr><td>Konstante Monatsrate (13 J 1 M)</td><td id="bkmRate">–</td></tr>
+          <tr class="total"><td>Max. mögliche Summe</td><td id="bkmMax">–</td></tr>
+        </table>
+        <div class="subhead" style="border-color:var(--bkmborder)">Haushaltsrechnung (Mindestbehalt-Modell)</div>
+        <table class="detail" id="bkmHHR"></table>
+        <div class="bkmnote" id="bkmNote"></div>
+      </div>
+
+      <!-- Wohndarlehen Turbo (letzte Alternative) -->
+      <div class="card turbocard hidden" id="turboPanel">
+        <h2><span class="turbobadge">🔶 Letzte Alternative</span> &nbsp;Wohndarlehen Turbo</h2>
+        <p class="sub" id="turboReason">Wir schlagen Ihnen das Wohndarlehen Turbo vor – lange Laufzeit, niedrigere Rate.</p>
+        <div class="condbox">
+          <div class="c"><span class="l">Sollzins</span><span class="v"><span id="turboZinsV">6,00</span> %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v">50.000 – 75.000 €</span></div>
+          <div class="c"><span class="l">ohne</span><span class="v">Grundbuchsicherung</span></div>
+          <div class="c"><span class="l">Rate</span><span class="v">konstant</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="field"><label>Sollzins p.a. <span class="slider-val" id="turboZinsLbl">6,00 %</span></label>
+            <input type="range" id="turboZins" min="3.0" max="10" step="0.01" value="6.00"></div>
+          <div class="field"><label>Produktvariante</label>
+            <select id="turboVariante"><option value="c15">Turbo Constant 15 (ca. 22 Jahre)</option><option value="c10">Turbo Constant 10 (ca. 12 Jahre)</option></select></div>
+        </div>
+        <table class="detail">
+          <tr><td>Wunschsumme</td><td id="turboWunsch">–</td></tr>
+          <tr><td>Gesamtlaufzeit</td><td id="turboLfzD">–</td></tr>
+          <tr><td>Konstante Monatsrate</td><td id="turboRate">–</td></tr>
+          <tr class="total"><td>Max. mögliche Summe</td><td id="turboMax">–</td></tr>
+        </table>
+        <div class="subhead" style="border-color:var(--turboborder)">Haushaltsrechnung</div>
+        <table class="detail" id="turboHHR"></table>
+        <div class="turbonote" id="turboNote"></div>
+      </div>
+
+      <div class="resultbar rb-green" id="resultbar">
+        <div class="rb-status"><span class="dot"></span><span id="rbText">Prüfe…</span></div>
+        <div class="spacer"></div>
+        <div class="rb-kpi"><span class="rb-lbl">Monatsrate</span><span class="rb-num" id="rbRate">–</span></div>
+        <div class="rb-kpi"><span class="rb-lbl" id="rbMaxLbl">Max. Green-Summe</span><span class="rb-num" id="rbMax">–</span></div>
+        <button class="cta" id="toStep2">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCHRITT 2 ==================== -->
+  <div id="step2" class="hidden">
+    <div class="card"><h2>Vollständige Antragserfassung</h2>
+      <p class="sub">Daten für die Antragsaufnahme im Bankshop. <span class="req">*</span> Pflichtfeld · mit <span class="need">•</span> gekennzeichnete Angaben werden für den Antrag benötigt. Der PDF-Ausdruck weist auf fehlende Angaben und Unterlagen hin.</p></div>
+
+    <div class="card">
+      <h2>Personendaten</h2>
+      <div class="grid" style="align-items:start">
+        <div>
+          <div class="knhead">1. Kreditnehmer</div>
+          <div class="field"><label>Anrede</label><select id="p1_anrede"><option>Herr</option><option>Frau</option><option>Prof.</option><option>Dr.</option></select></div>
+          <div class="row">
+            <div class="field"><label>Vorname</label><input type="text" id="p1_vorname"></div>
+            <div class="field"><label>Nachname</label><input type="text" id="p1_nachname"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Telefon privat</label><input type="text" id="p1_tel" placeholder="0170 1234567"></div>
+            <div class="field"><label>Telefon geschäftlich</label><input type="text" id="p1_telg"></div>
+          </div>
+          <div class="field"><label>E-Mail</label><input type="text" id="p1_email" placeholder="name@mail.de"></div>
+          <div class="row">
+            <div class="field"><label>Familienstand</label>
+              <select id="p1_familie"><option>ledig</option><option>verheiratet</option><option>geschieden</option><option>verwitwet</option><option>getrennt lebend</option></select></div>
+            <div class="field"><label>Geburtsname (wenn abw.)</label><input type="text" id="p1_gebname"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Geburtsdatum</label><input type="text" id="p1_gebdatum" placeholder="TT.MM.JJJJ"></div>
+            <div class="field"><label>Geburtsort</label><input type="text" id="p1_gebort"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Geburtsland</label><select id="p1_gebland"></select></div>
+            <div class="field"><label>Steuer-ID</label><input type="text" id="p1_steuerid"></div>
+          </div>
+          <div class="field"><label>Staatsangehörigkeit</label><select id="p1_nat"></select></div>
+        </div>
+        <div id="p2col">
+          <div class="knhead">2. Kreditnehmer</div>
+          <div class="field"><label>Anrede</label><select id="p2_anrede"><option>Herr</option><option>Frau</option><option>Prof.</option><option>Dr.</option></select></div>
+          <div class="row">
+            <div class="field"><label>Vorname</label><input type="text" id="p2_vorname"></div>
+            <div class="field"><label>Nachname</label><input type="text" id="p2_nachname"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Telefon privat</label><input type="text" id="p2_tel"></div>
+            <div class="field"><label>Telefon geschäftlich</label><input type="text" id="p2_telg"></div>
+          </div>
+          <div class="field"><label>E-Mail</label><input type="text" id="p2_email"></div>
+          <div class="row">
+            <div class="field"><label>Familienstand</label>
+              <select id="p2_familie"><option>ledig</option><option>verheiratet</option><option>geschieden</option><option>verwitwet</option><option>getrennt lebend</option></select></div>
+            <div class="field"><label>Geburtsname (wenn abw.)</label><input type="text" id="p2_gebname"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Geburtsdatum</label><input type="text" id="p2_gebdatum" placeholder="TT.MM.JJJJ"></div>
+            <div class="field"><label>Geburtsort</label><input type="text" id="p2_gebort"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Geburtsland</label><select id="p2_gebland"></select></div>
+            <div class="field"><label>Steuer-ID</label><input type="text" id="p2_steuerid"></div>
+          </div>
+          <div class="field"><label>Staatsangehörigkeit</label><select id="p2_nat"></select></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Wohnsituation – aktuelle Anschrift</h2>
+      <div class="grid" style="align-items:start">
+        <div>
+          <div class="knhead">1. Kreditnehmer</div>
+          <div class="row">
+            <div class="field"><label>Straße <span class="hint">Vorschläge</span></label><input type="text" id="p1_strasse" list="streets1" autocomplete="off"><datalist id="streets1"></datalist></div>
+            <div class="field"><label>Hausnummer</label><input type="text" id="p1_hausnr"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>PLZ</label><input type="text" id="p1_plz" inputmode="numeric" maxlength="5"></div>
+            <div class="field"><label>Ort</label><input type="text" id="p1_ort"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Wohnhaft seit</label><input type="text" id="p1_wohnseit" placeholder="MM.JJJJ"></div>
+            <div class="field"><label>Wohnart <span class="hint">aus Quick-Check</span></label><input type="text" id="p1_wohnart" readonly></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Anzahl PKW</label><input type="number" id="p1_pkw" value="0" min="0"></div>
+            <div class="field"><label>Personen im Haushalt</label><input type="number" id="p1_hhpers" value="2" min="1"></div>
+          </div>
+        </div>
+        <div id="p2adrcol">
+          <div class="knhead">2. Kreditnehmer</div>
+          <div class="check" style="margin:2px 0 6px"><input type="checkbox" id="p2_abwAdr"><label style="margin:0">Abweichende Adresse (2. Kreditnehmer wohnt woanders)</label></div>
+          <div class="hint" id="p2_adrNote" style="margin-bottom:10px">Anschrift wird vom 1. Kreditnehmer übernommen.</div>
+          <div id="p2_adrWrap" class="hidden">
+            <div class="row">
+              <div class="field"><label>Straße</label><input type="text" id="p2_strasse" list="streets2" autocomplete="off"><datalist id="streets2"></datalist></div>
+              <div class="field"><label>Hausnummer</label><input type="text" id="p2_hausnr"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>PLZ</label><input type="text" id="p2_plz" inputmode="numeric" maxlength="5"></div>
+              <div class="field"><label>Ort</label><input type="text" id="p2_ort"></div>
+            </div>
+          </div>
+          <div class="field"><label>Wohnhaft seit</label><input type="text" id="p2_wohnseit" placeholder="MM.JJJJ"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Beschäftigung &amp; Einkommen</h2>
+      <div class="grid" style="align-items:start">
+        <div>
+          <div class="knhead">1. Kreditnehmer</div>
+          <div class="field"><label>Art der Beschäftigung</label><input type="text" id="b1_gruppe" readonly></div>
+          <div class="field"><label>Berufsbezeichnung</label><input type="text" id="b1_beruf"></div>
+          <div class="field"><label>Einkommen Netto (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="f1_netto" readonly></div>
+          <div class="field"><label>Name Arbeitgeber</label><input type="text" id="b1_agname"></div>
+          <div class="field"><label>Branche</label><select id="b1_branche"></select></div>
+          <div class="row">
+            <div class="field"><label>AG Straße</label><input type="text" id="b1_agstrasse"></div>
+            <div class="field"><label>Nr.</label><input type="text" id="b1_aghausnr"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>AG PLZ</label><input type="text" id="b1_agplz"></div>
+            <div class="field"><label>AG Ort</label><input type="text" id="b1_agort"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Land</label><select id="b1_agland"></select></div>
+            <div class="field"><label>Beschäftigt seit</label><input type="text" id="b1_seit" placeholder="MM.JJJJ"></div>
+          </div>
+          <div class="check"><input type="checkbox" id="b1_probe"><label style="margin:0">Noch in Probezeit</label></div>
+          <div class="check"><input type="checkbox" id="b1_kurzarbeit"><label style="margin:0">Aktuell in Kurzarbeit <span class="hint">(nicht möglich)</span></label></div>
+          <div class="field"><label>Beschäftigungsstatus</label>
+            <select id="b1_status"><option value="unbefristet">Unbefristet</option><option value="befristet">Befristet</option></select></div>
+          <div class="field hidden" id="b1_befWrap"><label>Befristet bis</label><input type="text" id="b1_befristet" placeholder="MM.JJJJ"></div>
+        </div>
+        <div id="b2col">
+          <div class="knhead">2. Kreditnehmer</div>
+          <div class="field"><label>Art der Beschäftigung</label><input type="text" id="b2_gruppe" readonly></div>
+          <div class="field"><label>Berufsbezeichnung</label><input type="text" id="b2_beruf"></div>
+          <div class="field"><label>Einkommen Netto (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="f2_netto" readonly></div>
+          <div class="field"><label>Name Arbeitgeber</label><input type="text" id="b2_agname"></div>
+          <div class="field"><label>Branche</label><select id="b2_branche"></select></div>
+          <div class="row">
+            <div class="field"><label>AG Straße</label><input type="text" id="b2_agstrasse"></div>
+            <div class="field"><label>Nr.</label><input type="text" id="b2_aghausnr"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>AG PLZ</label><input type="text" id="b2_agplz"></div>
+            <div class="field"><label>AG Ort</label><input type="text" id="b2_agort"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Land</label><select id="b2_agland"></select></div>
+            <div class="field"><label>Beschäftigt seit</label><input type="text" id="b2_seit" placeholder="MM.JJJJ"></div>
+          </div>
+          <div class="check"><input type="checkbox" id="b2_probe"><label style="margin:0">Noch in Probezeit</label></div>
+          <div class="check"><input type="checkbox" id="b2_kurzarbeit"><label style="margin:0">Aktuell in Kurzarbeit <span class="hint">(nicht möglich)</span></label></div>
+          <div class="field"><label>Beschäftigungsstatus</label>
+            <select id="b2_status"><option value="unbefristet">Unbefristet</option><option value="befristet">Befristet</option></select></div>
+          <div class="field hidden" id="b2_befWrap"><label>Befristet bis</label><input type="text" id="b2_befristet" placeholder="MM.JJJJ"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kinder, weitere Einnahmen &amp; Ausgaben</h2>
+      <div class="grid" style="align-items:start">
+        <div>
+          <div class="knhead">Einnahmen (monatlich)</div>
+          <div class="field"><label>Kinder mit Kindergeld <span class="hint">aus Quick-Check · 259 €/Kind</span></label><input type="number" id="e_kinderAnz" readonly></div>
+          <div class="field"><label>Kindesunterhalt (Einnahme, 100 %)</label><input type="number" id="e_kindesunterhalt" value="0"></div>
+          <div class="field"><label>Einkünfte aus Nebentätigkeit <span class="hint">aus Quick-Check</span></label><input type="number" id="e_neben" readonly></div>
+          <div class="field"><label>Unbefristete Zusatzrente</label><input type="number" id="e_zusatzrente" value="0"></div>
+          <div class="field"><label>Ehegattenunterhalt</label><input type="number" id="e_ehegatten" value="0"></div>
+          <div class="field"><label>Elterngeld <span class="hint">100 %, wenn Rückkehr in Beschäftigung</span></label><input type="number" id="e_elterngeld" value="0"></div>
+          <div class="field"><label>Kalt-Mieteinnahmen (Ansatz 75 %) <span class="hint">aus Quick-Check</span></label><input type="number" id="e_mietkalt" readonly></div>
+          <div class="field"><label>Sonstige Einnahmen</label><input type="number" id="e_sonstige" value="0"></div>
+        </div>
+        <div>
+          <div class="knhead">Ausgaben (monatlich)</div>
+          <div class="field"><label>Mietausgaben <span class="hint">aus Quick-Check (min. 600 €)</span></label><input type="number" id="a_miete" readonly></div>
+          <div class="field"><label>Unterhaltsverpflichtung</label><input type="number" id="a_unterhaltspflicht" value="0"></div>
+          <div class="field"><label>Private Krankenversicherung</label><input type="number" id="a_pkv" value="0"></div>
+          <div class="field"><label>Lebens-/Rentenversicherung</label><input type="number" id="a_lvrv" value="0"></div>
+          <div class="field"><label>Bausparvertrag</label><input type="number" id="a_bauspar" value="0"></div>
+          <div class="field"><label>Sonstige Ausgaben</label><input type="number" id="a_sonstige" value="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Verbindlichkeiten <span class="hint" style="font-weight:600">– Raten-/Konsumkredite</span></h2>
+      <p class="sub">Nur Raten-/Konsumkredite (Ratenkredit, Dispo, Kreditkarte, Leasing) – jeweils über „+ hinzufügen" einzeln anlegen. Diese <b>zählen zur 20×-Grenze</b>. Immobilienkredite gehören in die Immobilie-Sektion und zählen dort <b>nicht</b> mit.</p>
+      <div id="vbList"></div>
+      <button class="ghost" id="vbAdd" type="button">+ Verbindlichkeit hinzufügen</button>
+      <div class="field hidden" id="vSummeWrap" style="margin-top:14px"><label>Summe Raten / Restschuld</label><input type="text" id="v_summe" readonly></div>
+      <input type="hidden" id="vb_data" value="[]">
+    </div>
+
+    <div class="card">
+      <h2>Immobilienvermögen</h2>
+      <div class="check" style="margin-bottom:8px"><input type="checkbox" id="immoVorhanden" checked><label style="margin:0">Eigene Immobilie vorhanden (Modernisierungsobjekt)</label></div>
+      <div id="immoWrap">
+        <div class="grid" style="align-items:start">
+          <div>
+            <div class="field"><label>Art der Immobilie</label>
+              <select id="ob_art"><option>Einfamilienhaus</option><option>Doppelhaushälfte</option><option>Reihenhaus</option><option>Eigentumswohnung</option><option>Mehrfamilienhaus</option><option>Zweifamilienhaus</option></select></div>
+            <div class="row">
+              <div class="field"><label>Straße</label><input type="text" id="ob_strasse"></div>
+              <div class="field"><label>Nr.</label><input type="text" id="ob_hausnr"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>PLZ</label><input type="text" id="ob_plz" inputmode="numeric" maxlength="5"></div>
+              <div class="field"><label>Ort</label><input type="text" id="ob_ort"></div>
+            </div>
+            <div class="check" style="margin:2px 0 8px"><input type="checkbox" id="ob_wieKN1" checked><label style="margin:0">Objekt = Wohnanschrift 1. KN</label></div>
+            <div class="row">
+              <div class="field"><label>Wert der Immobilie (€)</label><input type="number" id="ob_wert" value="250000"></div>
+              <div class="field"><label>Wohnfläche (m²)</label><input type="number" id="ob_flaeche" value="140"></div>
+            </div>
+          </div>
+          <div>
+            <div class="row">
+              <div class="field"><label>Eigentum seit <span class="hint">aus Quick-Check</span></label><input type="text" id="ob_eigentumSeit" readonly></div>
+              <div class="field"><label>Baujahr</label><input type="text" id="ob_baujahr" placeholder="JJJJ"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Nutzung <span class="hint">aus Quick-Check</span></label><input type="text" id="ob_nutzung" readonly></div>
+              <div class="field"><label>Nebenkosten / Monat (€)</label><input type="number" id="ob_nebenkosten" value="0"></div>
+            </div>
+            <div class="field"><label>Kalt-Mieteinnahmen (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="ob_mietkalt" readonly></div>
+            <div class="subhead">Bestehende Immobilienfinanzierung <span class="hint">zählt NICHT zur 20×-Grenze</span></div>
+            <div class="row">
+              <div class="field"><label>Rate/Monat (€)</label><input type="number" id="ob_darlehenRate" value="0"></div>
+              <div class="field"><label>Restschuld (€)</label><input type="number" id="ob_darlehenRest" value="0"></div>
+            </div>
+          </div>
+        </div>
+        <div class="subhead">Grundbuch</div>
+        <div class="row3">
+          <div class="field"><label>Amtsgericht</label><input type="text" id="ob_amtsgericht"></div>
+          <div class="field"><label>Grundbuchblatt</label><input type="text" id="ob_gbblatt"></div>
+          <div class="field"><label>Flur / Flurstück</label><input type="text" id="ob_flurstueck"></div>
+        </div>
+        <div class="subhead">Maßnahme &amp; Kosten</div>
+        <div class="field"><label>Ausgewählte Maßnahme(n) <span class="hint">aus Quick-Check</span></label><input type="text" id="ob_vorhaben" readonly></div>
+        <div class="row3">
+          <div class="field"><label>Kostenvoranschlag (€) <span class="need">•</span></label><input type="number" id="ob_kosten" value="0"></div>
+          <div class="field"><label>Eigenmittel (€)</label><input type="number" id="ob_eigenmittel" value="0"></div>
+          <div class="field"><label>Ausführender Betrieb</label><input type="text" id="ob_betrieb"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bonität &amp; Kontoverbindung</h2>
+      <div class="row">
+        <div class="field"><label>Rücklastschriften / Nichtausführung von Daueraufträgen/Überweisungen mangels Deckung?</label>
+          <select id="ruecklast"><option value="nein">Nein</option><option value="ja">Ja</option></select></div>
+        <div class="field"><label>Zahlungen an Inkassounternehmen / Pfändungen?</label>
+          <select id="inkassoPfaendung"><option value="nein">Nein</option><option value="ja">Ja</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>IBAN</label><input type="text" id="k_iban" placeholder="DE.."></div>
+        <div class="field"><label>BIC</label><input type="text" id="k_bic"></div>
+      </div>
+      <div class="check"><input type="checkbox" id="rsv"><label style="margin:0">Restschuldversicherung gewünscht (Todesfall, Arbeitslosigkeit, Arbeitsunfähigkeit, Scheidung)</label></div>
+    </div>
+
+    <div class="card">
+      <h2>Finale Prüfung &amp; Haushaltsrechnung</h2>
+      <div id="finalBox" class="verdict v-green"><span class="icon">✓</span><span id="finalText">–</span></div>
+      <table class="detail" id="hhrTable2"></table>
+      <ul class="msgs" id="finalMsgs"></ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <button class="ghost" id="backStep1">← Zurück zum Quick-Check</button>
+        <button class="cta" id="toStep3" style="flex:1;margin-top:0">Weiter zu den Unterlagen →</button>
+      </div>
+      <div class="lockmsg" id="step2Missing"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SCHRITT 3 ==================== -->
+  <div id="step3" class="hidden">
+    <div class="card">
+      <h2>Unterlagen anfordern &amp; hochladen</h2>
+      <p class="sub">Bitte möglichst alle Nachweise beifügen. Fehlende Unterlagen werden im PDF als „noch nachzureichen" vermerkt. Formate: PDF, JPG oder PNG.</p>
+      <div id="docHead" style="font-weight:800;margin-bottom:10px"></div>
+
+      <div id="docsGreen">
+      <div class="doc" id="row_lohn1">
+        <div class="dl">Gehaltsnachweise – letzte 2 Monate – 1. Kreditnehmer</div>
+        <div class="dd">Abrechnungen der letzten 2 Monate, vollständig.</div>
+        <input type="file" id="u_lohn1" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_lohn1">Keine Datei ausgewählt</div>
+      </div>
+      <div class="doc hidden" id="row_lohn2">
+        <div class="dl">Gehaltsnachweise – letzte 2 Monate – 2. Kreditnehmer</div>
+        <div class="dd">Abrechnungen der letzten 2 Monate, vollständig.</div>
+        <input type="file" id="u_lohn2" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_lohn2">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc" id="row_konto">
+        <div class="dl">Kontoauszüge – letzte 5 Wochen</div>
+        <div class="dd">Lückenlos, inkl. aller Einnahmen und Ausgaben.</div>
+        <input type="file" id="u_konto" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_konto">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc" id="row_rente1">
+        <div class="dl">Aktuellste Renteninformation – 1. Kreditnehmer</div>
+        <div class="dd">Jüngste Renteninformation der Deutschen Rentenversicherung.</div>
+        <input type="file" id="u_rente1" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_rente1">Keine Datei ausgewählt</div>
+      </div>
+      <div class="doc hidden" id="row_rente2">
+        <div class="dl">Aktuellste Renteninformation – 2. Kreditnehmer</div>
+        <div class="dd">Jüngste Renteninformation der Deutschen Rentenversicherung.</div>
+        <input type="file" id="u_rente2" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_rente2">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc" id="row_grundbuch">
+        <div class="dl">Vollständiger Grundbuchauszug des Modernisierungsobjekts</div>
+        <div class="dd" id="grundbuchHint">Bei selbstgenutztem Eigentum max. 5 Jahre alt, bei vermietetem Eigentum max. 6 Monate alt.</div>
+        <input type="file" id="u_grundbuch" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_grundbuch">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc" id="row_kostenvoranschlag">
+        <div class="dl">Personalisierter Kostenvoranschlag der geplanten Maßnahme</div>
+        <div class="dd">Angebot / Kostenvoranschlag eines Fachbetriebs für das Vorhaben.</div>
+        <input type="file" id="u_kostenvoranschlag" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_kostenvoranschlag">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc hidden" id="row_neben">
+        <div class="dl">Nachweise Nebeneinkommen / weitere Einnahmen</div>
+        <div class="dd">Nachweise zu angegebenen Neben-/Zusatzeinkünften (falls nicht auf Auszügen ersichtlich).</div>
+        <input type="file" id="u_neben" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_neben">Keine Datei ausgewählt</div>
+      </div>
+
+      <div class="doc" id="row_ausweis1">
+        <div class="dl">Personalausweis / Reisepass – 1. Kreditnehmer <span class="hint">(optional Upload)</span></div>
+        <div class="dd">Zusätzlich zur Legitimation per Post- oder VideoIdent.</div>
+        <input type="file" id="u_ausweis1" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_ausweis1">Keine Datei ausgewählt</div>
+      </div>
+      <div class="doc hidden" id="row_ausweis2">
+        <div class="dl">Personalausweis / Reisepass – 2. Kreditnehmer <span class="hint">(optional Upload)</span></div>
+        <div class="dd">Zusätzlich zur Legitimation per Post- oder VideoIdent.</div>
+        <input type="file" id="u_ausweis2" accept="application/pdf,image/*" multiple>
+        <div class="cnt miss" id="c_ausweis2">Keine Datei ausgewählt</div>
+      </div>
+      </div><!-- /docsGreen -->
+
+      <div id="docsAlt" class="hidden">
+        <div class="doc" id="row_alt_ausweis">
+          <div class="dl">Kopie Personalausweis / Reisepass – alle Kreditnehmer</div>
+          <div class="dd">Gut lesbare Kopie/Scan.</div>
+          <input type="file" id="u_alt_ausweis" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_ausweis">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_lohn">
+          <div class="dl">Lohn-/Gehaltsabrechnungen – letzte 3 Monate</div>
+          <div class="dd">Je Kreditnehmer, vollständig.</div>
+          <input type="file" id="u_alt_lohn" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_lohn">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_dez">
+          <div class="dl">Gehaltsabrechnung Dezember des Vorjahres</div>
+          <div class="dd">Je Kreditnehmer (Nachweis 13. Gehalt, falls angesetzt).</div>
+          <input type="file" id="u_alt_dez" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_dez">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_steuer">
+          <div class="dl">Einkommensteuerbescheide – letzte 2 Jahre</div>
+          <div class="dd">Vollständig, alle Seiten.</div>
+          <input type="file" id="u_alt_steuer" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_steuer">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_alt_eigenmiete">
+          <div class="dl">Nachweis Eigenmiete (Kontoumsatz)</div>
+          <div class="dd">Nur bei zur Miete wohnenden Antragstellern.</div>
+          <input type="file" id="u_alt_eigenmiete" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_eigenmiete">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_selbstauskunft">
+          <div class="dl">Vollständige, unterzeichnete Selbstauskunft inkl. SCHUFA-Einverständnis</div>
+          <div class="dd">Von allen Kreditnehmern unterschrieben.</div>
+          <input type="file" id="u_alt_selbstauskunft" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_selbstauskunft">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_grundbuch">
+          <div class="dl">Vollständiger aktueller Grundbuchauszug</div>
+          <div class="dd">Nicht älter als 6 Monate.</div>
+          <input type="file" id="u_alt_grundbuch" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_grundbuch">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_alt_kosten">
+          <div class="dl">Detaillierte Aufstellung der geplanten Modernisierungskosten</div>
+          <div class="dd">Kostenaufstellung / Angebote.</div>
+          <input type="file" id="u_alt_kosten" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_kosten">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_alt_rente">
+          <div class="dl">Renteninformation</div>
+          <div class="dd">Sofern das Renteneintrittsalter innerhalb der Laufzeit überschritten wird.</div>
+          <input type="file" id="u_alt_rente" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_rente">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_alt_rentenvorsorge">
+          <div class="dl">Nachweis private Rentenvorsorge (Vertrag/Police) <span class="hint">(falls vorhanden)</span></div>
+          <div class="dd">Sofern das Renteneintrittsalter überschritten wird.</div>
+          <input type="file" id="u_alt_rentenvorsorge" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_rentenvorsorge">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_alt_mieter">
+          <div class="dl">Mieterliste / Mietverträge <span class="hint">(bei Vermietung)</span></div>
+          <div class="dd">Nur bei (teilweise) vermietetem Objekt.</div>
+          <input type="file" id="u_alt_mieter" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_alt_mieter">Keine Datei ausgewählt</div>
+        </div>
+      </div><!-- /docsAlt -->
+
+      <div id="docsBkm" class="hidden">
+        <div class="doc" id="row_bkm_einkommen">
+          <div class="dl">Einkommensnachweis</div>
+          <div class="dd" id="bkm_einkommen_hint">Arbeitnehmer: Lohn-/Gehaltsabrechnung der letzten 3 Monate + Abrechnung Dezember Vorjahr.</div>
+          <input type="file" id="u_bkm_einkommen" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_einkommen">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_bkm_steuer">
+          <div class="dl">Kopie Einkommensteuerbescheid der letzten 2 Jahre</div>
+          <div class="dd">Vollständig, alle Seiten.</div>
+          <input type="file" id="u_bkm_steuer" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_steuer">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_alter">
+          <div class="dl">Nachweis aller voraussichtlichen Alterseinkünfte <span class="hint">(ab 55. Lebensjahr)</span></div>
+          <div class="dd">Renten-/Versorgungsansprüche, private Vorsorge.</div>
+          <input type="file" id="u_bkm_alter" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_alter">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_mieteinnahmen">
+          <div class="dl">Nachweis Zins- und Mieteinnahmen</div>
+          <div class="dd">Verträge + Kontoauszüge.</div>
+          <input type="file" id="u_bkm_mieteinnahmen" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_mieteinnahmen">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_bkm_konto">
+          <div class="dl">Kontoauszüge der letzten 8 Wochen</div>
+          <div class="dd">Erforderlich ab 10.000 € Darlehen.</div>
+          <input type="file" id="u_bkm_konto" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_konto">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_kredite">
+          <div class="dl">Nachweis der noch laufenden Kredite</div>
+          <div class="dd">Immobilien- und Ratenkredite.</div>
+          <input type="file" id="u_bkm_kredite" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_kredite">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_bkm_grundbuch">
+          <div class="dl">Eigentumsnachweis (aktueller Grundbuchauszug)</div>
+          <div class="dd">Aktueller vollständiger Auszug.</div>
+          <input type="file" id="u_bkm_grundbuch" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_grundbuch">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_bkm_ausweis">
+          <div class="dl">Vollständige Kopie Personalausweis/Pass – alle Darlehensnehmer</div>
+          <div class="dd">Vorder- und Rückseite.</div>
+          <input type="file" id="u_bkm_ausweis" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_ausweis">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_aufenthalt">
+          <div class="dl">Unbefristete Aufenthaltserlaubnis <span class="hint">(nicht EU-Ausländer)</span></div>
+          <div class="dd">Nur bei Staatsangehörigkeit außerhalb der EU.</div>
+          <input type="file" id="u_bkm_aufenthalt" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_aufenthalt">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_scheidung">
+          <div class="dl">Scheidungsurteil inkl. Folgevereinbarungen <span class="hint">(falls zutreffend)</span></div>
+          <div class="dd">Bei geschiedenem Familienstand.</div>
+          <input type="file" id="u_bkm_scheidung" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_scheidung">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_bkm_unterhalt">
+          <div class="dl">Unterhaltstitel inkl. Kontoauszüge <span class="hint">(falls zutreffend)</span></div>
+          <div class="dd">Bei Unterhaltsverpflichtungen/-einnahmen.</div>
+          <input type="file" id="u_bkm_unterhalt" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_bkm_unterhalt">Keine Datei ausgewählt</div>
+        </div>
+      </div><!-- /docsBkm -->
+
+      <div id="docsTurbo" class="hidden">
+        <div class="doc" id="row_turbo_anfrage">
+          <div class="dl">Darlehensanfrage aller Antragsteller</div>
+          <div class="dd">Unterschrieben von allen Darlehensnehmern.</div>
+          <input type="file" id="u_turbo_anfrage" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_anfrage">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_turbo_einkommen">
+          <div class="dl">Einkommensnachweis</div>
+          <div class="dd" id="turbo_einkommen_hint">3 aktuelle Gehaltsnachweise der letzten 3 Monate / Änderungsmitteilung (Beamte) / aktueller Rentenbescheid.</div>
+          <input type="file" id="u_turbo_einkommen" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_einkommen">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_turbo_miete">
+          <div class="dl">Nachweis Mieteinnahmen</div>
+          <div class="dd">Nachweis der letzten 3 Mieteingänge; bei mehr als 3 Mieteinnahmen eine Mietaufstellung.</div>
+          <input type="file" id="u_turbo_miete" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_miete">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_turbo_ausweis">
+          <div class="dl">Ausweiskopie(n) – Vorder- und Rückseite</div>
+          <div class="dd">Aller Darlehensnehmer.</div>
+          <input type="file" id="u_turbo_ausweis" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_ausweis">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_turbo_grundbuch">
+          <div class="dl">Grundbuchdaten / aktueller Grundbuchauszug</div>
+          <div class="dd">Grundbuchdaten bekannt oder Auszug vorlegen (ggf. Zustimmung zur Grundbucheinsicht).</div>
+          <input type="file" id="u_turbo_grundbuch" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_grundbuch">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc" id="row_turbo_mittel">
+          <div class="dl">Nachweis der Mittelverwendung (&gt; 50 %)</div>
+          <div class="dd">Handwerker-/Baumaterial-Rechnungen oder Auftragsbestätigungen, datiert nach Antragstellung – mehr als 50 % vor der Auszahlung.</div>
+          <input type="file" id="u_turbo_mittel" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_mittel">Keine Datei ausgewählt</div>
+        </div>
+        <div class="doc hidden" id="row_turbo_aufenthalt">
+          <div class="dl">Aufenthaltstitel <span class="hint">(Nicht-EU-Bürger)</span></div>
+          <div class="dd">Bei befristeter Aufenthaltsgenehmigung: Erwerbstätigkeit mind. 2 Jahre beim selben Arbeitgeber.</div>
+          <input type="file" id="u_turbo_aufenthalt" accept="application/pdf,image/*" multiple>
+          <div class="cnt miss" id="c_turbo_aufenthalt">Keine Datei ausgewählt</div>
+        </div>
+      </div><!-- /docsTurbo -->
+
+      <div class="foot" style="margin-top:2px" id="docFoot">Hinweis: Bitte Checkliste in SP Plus beachten; ggf. weitere Nachweise, falls nicht aus den Auszügen ersichtlich.</div>
+      <div class="pdfstatus" id="docGate"></div>
+    </div>
+
+    <div class="card">
+      <h2>Legitimation</h2>
+      <p class="sub">Die Identitätsprüfung erfolgt separat – bitte Verfahren wählen.</p>
+      <div class="row">
+        <div class="field"><label>Legitimationsverfahren</label>
+          <select id="legiVerfahren"><option value="PostIdent">PostIdent (Filiale)</option><option value="VideoIdent">VideoIdent (online)</option></select></div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <div class="check" style="margin:0"><input type="checkbox" id="legiOk"><label style="margin:0">Legitimation durchgeführt / terminiert</label></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Einwilligung &amp; Unterschrift</h2>
+      <p class="sub">SCHUFA-neutrale Konditionsanfrage – es erfolgt kein SCHUFA-Eintrag.</p>
+      <div style="font-size:12.5px;color:#33503f;background:var(--brandsoft);border:1px solid #c4e9d3;border-radius:10px;padding:12px 14px;line-height:1.55">
+        Die Anfrage erfolgt ausschließlich als <b>Konditionsanfrage</b>. Es wird <b>kein SCHUFA-Eintrag</b> vorgenommen und Ihr
+        SCHUFA-Score wird dadurch nicht beeinträchtigt. Eine SCHUFA-relevante Kreditanfrage erfolgt erst nach Ihrer
+        ausdrücklichen, gesonderten Zustimmung im Rahmen eines konkreten Kreditantrags.
+      </div>
+      <div class="check" style="margin-top:12px">
+        <input type="checkbox" id="confirmDS">
+        <label style="margin:0">Ich habe die <a class="link" href="https://www.bankshop.de/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>
+          gelesen und bestätige die SCHUFA-neutrale Konditionsanfrage (kein SCHUFA-Eintrag).</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="confirmZweck">
+        <label style="margin:0">Ich bestätige, dass das Darlehen ausschließlich für die angegebene energetische Modernisierungsmaßnahme verwendet wird.</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label>Ort</label><input type="text" id="sigOrt"></div>
+        <div class="field"><label>Datum</label><input type="text" id="sigDatum"></div>
+      </div>
+      <div class="siglabel" id="sig1label">Unterschrift 1. Kreditnehmer (mit Maus oder Finger):</div>
+      <canvas id="sigPad" class="sigpad" width="640" height="150"></canvas>
+      <div style="margin-top:6px"><button class="ghost" id="sigClear">Unterschrift löschen</button></div>
+      <div id="sig2wrap" class="hidden">
+        <div class="siglabel" id="sig2label" style="margin-top:14px">Unterschrift 2. Kreditnehmer:</div>
+        <canvas id="sigPad2" class="sigpad" width="640" height="150"></canvas>
+        <div style="margin-top:6px"><button class="ghost" id="sigClear2">Unterschrift löschen</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Antrag &amp; Unterlagen als PDF</h2>
+      <p class="sub">Erzeugt eine einzige PDF mit allen Angaben, Haushaltsrechnung, Berechnung, Darlehensverlauf, SCHUFA-Klausel/Unterschrift und den hochgeladenen Dokumenten.</p>
+      <button class="cta green" id="genPdf">📄 Antrag &amp; Unterlagen als PDF erstellen &amp; herunterladen</button>
+      <div class="pdfstatus" id="pdfStatus"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="ghost" id="backStep2">← Zurück</button>
+        <button class="ghost" id="saveBtn">💾 Eingaben speichern (.json)</button>
+        <button class="ghost" id="printBtn">🖨️ PDF drucken</button>
+        <button class="ghost" id="mailBtn">✉️ Per E-Mail senden (PDF anhängen)</button>
+      </div>
+      <div class="foot">Die PDF wird lokal in Ihrem Browser erzeugt – es werden keine Daten hochgeladen. „Eingaben speichern" sichert alle Angaben als Datei (ohne die hochgeladenen Dokumente); über „Gespeicherten Antrag laden" oben lassen sich die Angaben wieder herstellen.</div>
+    </div>
+  </div>
+
+  <div class="sitefoot">
+    <div style="margin-bottom:6px;font-weight:700;color:#2b3d31;font-size:13px">Bankshop – Vermittlung von Bankdienstleistungen</div>
+    CEB Bankshop AG · Stallbaumstraße 11, 04155 Leipzig · Tel. 0341-590840 · info@bankshop.de<br>
+    <span style="display:block;margin:5px auto;max-width:640px">Vermittler gem. § 34c GewO – keine eigene Kreditvergabe. Die Kreditentscheidung trifft ausschließlich die jeweilige Bank.</span>
+    <a href="https://www.bankshop.de/impressum.html" target="_blank" rel="noopener">Impressum</a> ·
+    <a href="https://www.bankshop.de/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => { const e=$(id); return e?e.value:''; };
+const n = id => { const e=$(id); return e?(+e.value||0):0; };
+const chk = id => { const e=$(id); return e?e.checked:false; };
+const euro = x => (isFinite(x)?x:0).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const euro2 = x => (isFinite(x)?x:0).toLocaleString('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+const num2 = x => (isFinite(x)?x:0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ====== Green Energie Darlehen: Konditionen & Kalkulationsregeln ====== */
+let GREEN_SOLL = 5.54, GREEN_EFF = 5.68, EFF_SPREAD = GREEN_EFF-GREEN_SOLL; // 0.14
+let GREEN_MIN = 10000, GREEN_MAX = 75000; const SLIDER_MAX = 100000;
+let MIN_LFZ = 24, MAX_LFZ = 240;
+const ALTER_MIN = 18; let ALTER_MAX = 75, ENDALTER_MAX = 80;
+const MINDESTHALTE_MON = 12;
+let LEBENSHALTUNG_QUOTE = 0.40;   // 40 % vom Gesamteinkommen
+let MIET_ANSATZ = 0.75;           // 75 % (25 % Risikoabschlag)
+let MIN_MIETE = 600;              // Ansatz Miete min. 600 €
+let HHR_MIN_UEBERSCHUSS = 100;    // HHR-Überschuss min. 100 €
+let VERSCHULDUNG_FAKTOR = 20;     // Gesamtverschuldung max. 20× Gesamtnettoeinkommen
+let KINDERGELD = 259;             // je Kind (1./2. Kind)
+const NEBEN_MAX_ALTER = 67;         // Nebeneinkommen nur bis 67 J.
+
+/* ==== Alternativprodukt: Modernisierungs-Privatdarlehen (Volksbank) ==== */
+let ALT_MIN = 25000, ALT_MAX = 100000;
+let ALT_LFZ_MIN = 120, ALT_LFZ_MAX = 240;   // 10–20 Jahre
+let ALT_HHR_MIN = 0;                         // Haushaltsüberschuss Rot-Grenze 0 €
+let ALT_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner','hausfrau','selbst']);
+
+/* ==== Drittes Produkt: Blanko-Darlehen (BKM) – Favorit für Selbständige ==== */
+let BKM_MIN = 5000, BKM_MAX = 50000;
+let BKM_LFZ = 157;                 // Gesamtlaufzeit 13 J + 1 Monat
+const BKM_PHASE1 = 48, BKM_PHASE2 = 109;
+let BKM_BEHALT_ALLEIN = 1100, BKM_BEHALT_VERH = 1350, BKM_BEHALT_KIND = 250;
+let BKM_BELASTUNG_QUOTE = 0.50;    // Miete + Kredite + Leasing max. 50 % Netto
+let BKM_ENERG_DISC = 0.90;         // Zinsabschlag bei energetischer Maßnahme
+let BKM_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner','selbst','hausfrau']);
+
+/* ==== Viertes Produkt: Wohndarlehen Turbo (Wüstenrot) – letzte Alternative ==== */
+let TURBO_MIN = 50000, TURBO_MAX = 75000;
+let TURBO_LFZ_C10 = 144, TURBO_LFZ_C15 = 264;  // ~12 Jahre bzw. ~22 Jahre
+let TURBO_HHR_MIN = 0;
+let TURBO_MAX_ALTER = 60;                       // Beantragung vor Vollendung des 60. Lebensjahres
+let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // KEINE Selbständigen
+
+let activeProduct = 'green';                    // 'green' | 'alt' | 'bkm' | 'turbo'
+
+/* ===================== Zentrale Konfiguration (Adminbereich) ===================== */
+const EMPLOY_OPTS = [['angestellte','Angestellte'],['arbeiter','Arbeiter'],['beamte','Beamte'],['rentner','Rentner'],['selbst','Selbständige'],['hausfrau','Hausfrau/-mann'],['azubi','Azubi'],['zeitarbeit','Zeitarbeit'],['grenzgaenger','Grenzgänger']];
+const DEFAULT_CFG = {
+  green: { name:'Green Energie Darlehen', zins:5.54, eff:5.68, min:10000, max:75000, lfzMin:24, lfzMax:240, hhrMin:100, lebensQuote:40, mietAnsatz:75, minMiete:600, verschFaktor:20, alterMax:75, endalterMax:80,
+    allowed:['angestellte','arbeiter','beamte','rentner'] },
+  alt:   { name:'Modernisierungs-Privatdarlehen (Volksbank)', zins:7.10, min:25000, max:100000, lfzMin:120, lfzMax:240, hhrMin:0,
+    allowed:['angestellte','arbeiter','beamte','rentner','hausfrau','selbst'] },
+  bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0,
+    allowed:['angestellte','arbeiter','beamte','rentner','selbst','hausfrau'] },
+  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:50000, max:75000, lfzC10:144, lfzC15:264, hhrMin:0, alterMax:60,
+    allowed:['angestellte','arbeiter','beamte','rentner'] }
+};
+let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+
+function loadCfg(){ try{ const s=localStorage.getItem('darlehenCfg'); if(s){ const p=JSON.parse(s);
+  ['green','alt','bkm','turbo'].forEach(k=>{ if(p[k]) Object.assign(CFG[k],p[k]); }); } }catch(e){} }
+function saveCfg(){ try{ localStorage.setItem('darlehenCfg', JSON.stringify(CFG)); }catch(e){} }
+
+function setSlider(id,val){ const e=$(id); if(e) e.value=val; }
+function applyCfg(){
+  const g=CFG.green,a=CFG.alt,b=CFG.bkm,t=CFG.turbo;
+  GREEN_SOLL=+g.zins; GREEN_EFF=+g.eff; EFF_SPREAD=GREEN_EFF-GREEN_SOLL;
+  GREEN_MIN=+g.min; GREEN_MAX=+g.max; MIN_LFZ=+g.lfzMin; MAX_LFZ=+g.lfzMax;
+  HHR_MIN_UEBERSCHUSS=+g.hhrMin; LEBENSHALTUNG_QUOTE=(+g.lebensQuote)/100; MIET_ANSATZ=(+g.mietAnsatz)/100; MIN_MIETE=+g.minMiete;
+  VERSCHULDUNG_FAKTOR=+g.verschFaktor; ALTER_MAX=+g.alterMax; ENDALTER_MAX=+g.endalterMax; GREEN_ALLOWED=new Set(g.allowed);
+  ALT_MIN=+a.min; ALT_MAX=+a.max; ALT_LFZ_MIN=+a.lfzMin; ALT_LFZ_MAX=+a.lfzMax; ALT_HHR_MIN=+a.hhrMin; ALT_ALLOWED=new Set(a.allowed);
+  BKM_MIN=+b.min; BKM_MAX=+b.max; BKM_LFZ=+b.lfz; BKM_BEHALT_ALLEIN=+b.behaltAllein; BKM_BEHALT_VERH=+b.behaltVerh; BKM_BEHALT_KIND=+b.behaltKind; BKM_BELASTUNG_QUOTE=(+b.belastQuote)/100; BKM_ENERG_DISC=+b.energDisc; BKM_ALLOWED=new Set(b.allowed);
+  TURBO_MIN=+t.min; TURBO_MAX=+t.max; TURBO_LFZ_C10=+t.lfzC10; TURBO_LFZ_C15=+t.lfzC15; TURBO_HHR_MIN=+t.hhrMin; TURBO_MAX_ALTER=+t.alterMax; TURBO_ALLOWED=new Set(t.allowed);
+  // Slider-Voreinstellungen (Zins) & Grenzen
+  setSlider('zins', g.zins); setSlider('altZins', a.zins); setSlider('bkmZins', b.zins); setSlider('turboZins', t.zins);
+  const ws=$('wunsch'); if(ws){ ws.min=Math.min(5000,BKM_MIN); ws.max=Math.max(SLIDER_MAX,ALT_MAX); }
+  updateEckdaten();
+}
+// Eckdaten-Karten mit aktuellen Werten aktualisieren
+function updateEckdaten(){
+  const set=(id,v)=>{ const e=$(id); if(e) e.textContent=v; };
+  set('eckG_soll', num2(CFG.green.zins)+' %'); set('eckG_eff', num2(CFG.green.eff)+' %');
+  set('eckG_betrag', euro(GREEN_MIN)+' – '+euro(GREEN_MAX));
+  set('eckA_soll', num2(CFG.alt.zins)+' %'); set('eckA_betrag', euro(ALT_MIN)+' – '+euro(ALT_MAX));
+  set('eckB_soll', num2(CFG.bkm.zins)+' %'); set('eckB_betrag', euro(BKM_MIN)+' – '+euro(BKM_MAX));
+  set('eckT_soll', num2(CFG.turbo.zins)+' %'); set('eckT_betrag', euro(TURBO_MIN)+' – '+euro(TURBO_MAX));
+}
+let GREEN_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']);
+
+const VORHABEN = [
+  ['vorh_pv','Photovoltaikanlage'],
+  ['vorh_glas','Wärmeschutzverglasung inkl. Austausch von Eingangs- und Kellertüren'],
+  ['vorh_daemm','Wärmedämmung außen (Fassade/Dach) sowie Wärmedämmung der Kellerdecke'],
+  ['vorh_heiz','Austausch alter Heizungsanlagen zur Nutzung erneuerbarer Energie'],
+  ['vorh_solar','Solarthermie zur Optimierung bestehender Anlagen (Warmwasseraufbereitung)'],
+  ['vorh_erd','Wärmebereitstellung durch Erdwärme'],
+  ['vorh_wp','Wärmepumpe']
+];
+
+// Beschäftigungsarten: erlaubt Arbeiter, Angestellte, Beamte, Rentner. Azubi nur KN2. Rest KO.
+const BERUFE = [
+  {v:'angestellte', t:'Angestellte', hard:null},
+  {v:'arbeiter', t:'Arbeiter', hard:null},
+  {v:'beamte', t:'Beamte', hard:null},
+  {v:'rentner', t:'Rentner / Pensionär', hard:null},
+  {v:'azubi', t:'Auszubildende (nur als 2. KN)', hard:'Auszubildende sind nur als 2. Kreditnehmer möglich.', kn2ok:true},
+  {v:'zeitarbeit', t:'Zeitarbeit', hard:'Zeitarbeit wird nicht finanziert.'},
+  {v:'grenzgaenger', t:'Grenzgänger', hard:'Grenzgänger werden nicht finanziert.'},
+  {v:'selbst', t:'Selbständige / Freiberufler', hard:'Selbständige / Freiberufler werden nicht finanziert.'},
+  {v:'arbeitslos', t:'Arbeitslose', hard:'Arbeitslose werden nicht finanziert.'},
+  {v:'student', t:'Schüler / Student', hard:'Schüler / Studenten werden nicht finanziert.'},
+  {v:'hausfrau', t:'Hausfrau / -mann', hard:'Ohne eigenes Erwerbseinkommen nicht als Hauptkreditnehmer finanzierbar.'}
+];
+const BERUF = Object.fromEntries(BERUFE.map(b=>[b.v,b]));
+const BRANCHEN = ['Baugewerbe','Dienstleistungen','Energie, Wasser, Bergbau','Finanzierungen/Versicherung',
+  'Gastgewerbe','Handel','Land-/Forstwirt., Fischerei','Organis. ohne Erwerbszweck','Schwerindustrie, Chemie',
+  'Staat, Öffentlicher Dienst','Taxiunternehmen','Telekomm./Neue Technologien','Tourismus',
+  'Verarb. Gewerbe, Handwerk','Verkehr - Güter, Waren','Verkehr - Personen'];
+
+function fillSelect(sel, arr, valKey, txtKey){ if(!sel)return;
+  arr.forEach(o=>{const el=document.createElement('option');
+    el.value = valKey?o[valKey]:o; el.textContent = txtKey?o[txtKey]:o; sel.appendChild(el);});
+}
+const NEBENART=['— bitte wählen —','Minijob','Nebentätigkeit / Nebenjob','Unterhalt','Rente','Mieteinkünfte','Sonstiges'];
+const BRANCHEN_OPTS=['— bitte wählen —', ...BRANCHEN];
+
+const EU_PLUS=new Set(['Belgien','Bulgarien','Dänemark','Estland','Finnland','Frankreich','Griechenland','Irland','Italien','Kroatien','Lettland','Litauen','Luxemburg','Malta','Niederlande','Österreich','Polen','Portugal','Rumänien','Schweden','Slowakei','Slowenien','Spanien','Tschechien','Ungarn','Zypern','Türkei','Bosnien und Herzegowina','Serbien','Montenegro']);
+const COUNTRIES=['Deutschland','Belgien','Bulgarien','Dänemark','Estland','Finnland','Frankreich','Griechenland','Irland','Italien','Kroatien','Lettland','Litauen','Luxemburg','Malta','Niederlande','Österreich','Polen','Portugal','Rumänien','Schweden','Slowakei','Slowenien','Spanien','Tschechien','Ungarn','Zypern','Türkei','Bosnien und Herzegowina','Serbien','Montenegro','Albanien','Andorra','Nordmazedonien','Kosovo','Schweiz','Norwegen','Island','Liechtenstein','Monaco','San Marino','Vereinigtes Königreich','Ukraine','Russland','Belarus','Moldau','Georgien','Armenien','Aserbaidschan','Kasachstan','Usbekistan','Turkmenistan','Kirgisistan','Tadschikistan','Ägypten','Algerien','Marokko','Tunesien','Libyen','Nigeria','Ghana','Kenia','Kamerun','Südafrika','Äthiopien','Somalia','Sudan','Senegal','Elfenbeinküste','Angola','Kongo','Israel','Libanon','Syrien','Jordanien','Irak','Iran','Saudi-Arabien','Vereinigte Arabische Emirate','Katar','Kuwait','Jemen','Afghanistan','Pakistan','Indien','Bangladesch','Sri Lanka','Nepal','China','Japan','Südkorea','Nordkorea','Mongolei','Thailand','Vietnam','Philippinen','Indonesien','Malaysia','Singapur','Myanmar','Kambodscha','Laos','USA','Kanada','Mexiko','Brasilien','Argentinien','Chile','Kolumbien','Peru','Venezuela','Ecuador','Bolivien','Uruguay','Paraguay','Kuba','Dominikanische Republik','Australien','Neuseeland','Sonstige'];
+function natGroup(x){ if(x==='Deutschland') return 'de'; if(EU_PLUS.has(x)) return 'eu_plus'; return 'drittstaat'; }
+
+fillSelect($('statusKN1'), BERUFE, 'v','t');
+fillSelect($('statusKN2'), BERUFE, 'v','t');
+fillSelect($('brancheKN1'), BRANCHEN_OPTS);
+fillSelect($('brancheKN2'), BRANCHEN_OPTS);
+fillSelect($('b1_branche'), BRANCHEN_OPTS);
+fillSelect($('b2_branche'), BRANCHEN_OPTS);
+fillSelect($('nebenKN1Art'), NEBENART);
+fillSelect($('nebenKN2Art'), NEBENART);
+
+function fillNat(sel){ if(typeof sel==='string') sel=$(sel); if(!sel||!sel.appendChild)return;
+  sel.innerHTML='';
+  const mk=l=>{const g=document.createElement('optgroup');g.label=l;sel.appendChild(g);return g;};
+  const gDe=mk('Deutschland'); const gEu=mk('EU / Türkei / Balkan'); const gDr=mk('Weitere Länder – Drittstaat');
+  COUNTRIES.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c;
+    const g=natGroup(c); (g==='de'?gDe:(g==='eu_plus'?gEu:gDr)).appendChild(o); });
+  sel.value='Deutschland';
+}
+['p1_nat','p2_nat','p1_gebland','p2_gebland','b1_agland','b2_agland'].forEach(id=>fillNat($(id)));
+
+/* ====== PLZ -> Ort & Straßen-Autocomplete ====== */
+async function lookupPLZ(plzId, ortId){
+  const plz=((val(plzId)||'').trim());
+  if(!/^\d{5}$/.test(plz)) return;
+  try{ const r=await fetch('https://api.zippopotam.us/de/'+plz);
+    if(r.ok){ const d=await r.json(); if(d && d.places && d.places[0]){ $(ortId).value=d.places[0]['place name'];
+      if(ortId==='p1_ort' && !chk('p2_abwAdr')) syncKN2Address();
+      if(ortId==='p1_ort' && chk('ob_wieKN1')) syncObjektAddress(); } } }catch(e){}
+}
+[['p1_plz','p1_ort'],['p2_plz','p2_ort'],['ob_plz','ob_ort']].forEach(([p,o])=>{
+  const el=$(p); if(!el)return;
+  el.addEventListener('blur',()=>lookupPLZ(p,o));
+  el.addEventListener('input',()=>{ if(/^\d{5}$/.test((val(p)||'').trim())) lookupPLZ(p,o); });
+});
+function attachStreetAC(streetId, plzId, ortId, dlId){
+  const inp=$(streetId), dl=$(dlId); if(!inp||!dl)return; let t=null;
+  inp.addEventListener('input',()=>{ clearTimeout(t); const q=(inp.value||'').trim();
+    if(q.length<3){ dl.innerHTML=''; return; }
+    t=setTimeout(async()=>{ try{
+      const ort=(val(ortId)||'').trim(), plz=(val(plzId)||'').trim();
+      const url='https://photon.komoot.io/api/?lang=de&limit=8&layer=street&q='+encodeURIComponent(q+' '+(ort||plz||'Deutschland'));
+      const r=await fetch(url); if(!r.ok) return; const d=await r.json();
+      const names=new Set();
+      (d.features||[]).forEach(f=>{ const pr=f.properties||{}; const nm=pr.name||pr.street; if(!nm) return;
+        if(plz && pr.postcode && pr.postcode!==plz) return; names.add(nm); });
+      dl.innerHTML=''; [...names].slice(0,8).forEach(x=>{ const opt=document.createElement('option'); opt.value=x; dl.appendChild(opt); });
+    }catch(e){} }, 350);
+  });
+}
+attachStreetAC('p1_strasse','p1_plz','p1_ort','streets1');
+attachStreetAC('p2_strasse','p2_plz','p2_ort','streets2');
+
+function syncKN2Address(){ if(chk('p2_abwAdr')) return; ['strasse','hausnr','plz','ort'].forEach(k=>{ if($('p2_'+k)&&$('p1_'+k)) $('p2_'+k).value=$('p1_'+k).value; }); }
+function updateKN2AddrUI(){ const abw=chk('p2_abwAdr'); $('p2_adrWrap').classList.toggle('hidden', !abw); $('p2_adrNote').style.display=abw?'none':'block'; if(!abw) syncKN2Address(); }
+$('p2_abwAdr').addEventListener('change',updateKN2AddrUI);
+['p1_strasse','p1_hausnr','p1_plz','p1_ort'].forEach(id=>$(id).addEventListener('input',()=>{ if(!chk('p2_abwAdr')) syncKN2Address(); if(chk('ob_wieKN1')) syncObjektAddress(); }));
+
+function syncObjektAddress(){ if(!chk('ob_wieKN1')) return; ['strasse','hausnr','plz','ort'].forEach(k=>{ if($('ob_'+k)&&$('p1_'+k)) $('ob_'+k).value=$('p1_'+k).value; }); }
+function updateObjektAddrUI(){ const wie=chk('ob_wieKN1'); ['ob_strasse','ob_hausnr','ob_plz','ob_ort'].forEach(id=>{ if($(id)) $(id).readOnly=wie; }); if(wie) syncObjektAddress(); }
+$('ob_wieKN1').addEventListener('change',updateObjektAddrUI);
+$('immoVorhanden').addEventListener('change',()=>{ $('immoWrap').style.display=chk('immoVorhanden')?'block':'none'; if(typeof calcFinal==='function') calcFinal(); });
+
+// Befristung-UI
+['b1','b2'].forEach(p=>{ const s=$(p+'_status'); if(s) s.addEventListener('change',()=>{ $(p+'_befWrap').classList.toggle('hidden', s.value!=='befristet'); }); });
+
+// Pflicht-/Benötigt-Kennzeichnung
+const NEEDED_IDS=['p1_vorname','p1_nachname','p1_gebdatum','p1_strasse','p1_plz','p1_ort','p1_email','ob_strasse','ob_plz','ob_ort'];
+NEEDED_IDS.forEach(id=>{ const el=$(id); if(!el)return; const lab=el.closest('.field')?el.closest('.field').querySelector('label'):null;
+  if(lab && !lab.querySelector('.need')){ const s=document.createElement('span'); s.className='need'; s.textContent='•'; lab.appendChild(s); } });
+const REQUIRED_IDS=['p1_tel'];
+REQUIRED_IDS.forEach(id=>{ const el=$(id); if(!el)return; const lab=el.closest('.field')?el.closest('.field').querySelector('label'):null;
+  if(lab && !lab.querySelector('.req')){ const s=document.createElement('span'); s.className='req'; s.textContent='*'; lab.appendChild(s); } });
+function validateRequired(){ let missing=0; REQUIRED_IDS.forEach(id=>{ const el=$(id); const empty=!String(el.value||'').trim(); el.classList.toggle('invalid',empty); if(empty)missing++; }); return missing; }
+
+/* ====== Finanzmathematik ====== */
+function annuitaet(P,z,m){const i=z/100/12;if(i===0)return P/m;return P*i/(1-Math.pow(1+i,-m));}
+function maxSumme(rate,z,m){const i=z/100/12;if(rate<=0)return 0;if(i===0)return rate*m;return rate*(1-Math.pow(1+i,-m))/i;}
+function monatDiff(mmjjjj){const x=(mmjjjj||'').match(/^(\d{1,2})\.(\d{4})$/);if(!x)return null;const d=new Date();return (d.getFullYear()*12+d.getMonth())-((+x[2])*12+(+x[1]-1));}
+// Robuster Parser für „Eigentum seit" – akzeptiert JJJJ, MM.JJJJ, MM/JJJJ, TT.MM.JJJJ
+function eigentumMonate(str){
+  str=(str||'').trim(); if(!str) return {empty:true};
+  let mm=null, jjjj=null, m;
+  if(m=str.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/)){ mm=+m[2]; jjjj=+m[3]; }
+  else if(m=str.match(/^(\d{1,2})[.\/](\d{4})$/)){ mm=+m[1]; jjjj=+m[2]; }
+  else if(m=str.match(/^(\d{4})$/)){ mm=1; jjjj=+m[1]; }
+  else return {ok:false};
+  if(mm<1||mm>12) return {ok:false};
+  const d=new Date(); const monate=(d.getFullYear()*12+d.getMonth())-((jjjj)*12+(mm-1));
+  return {ok:true, monate};
+}
+function monatBis(mmjjjj){const x=(mmjjjj||'').match(/^(\d{1,2})\.(\d{4})$/);if(!x)return null;const d=new Date();return ((+x[2])*12+(+x[1]-1))-(d.getFullYear()*12+d.getMonth());}
+function amortSchedule(P, zinsPa, m){
+  const i=zinsPa/100/12; const rate=annuitaet(P,zinsPa,m);
+  let rest=P; const rows=[];
+  for(let k=1;k<=m;k++){ let z=rest*i; let t=rate-z; if(k===m){ t=rest; }
+    rest=rest-t; if(Math.abs(rest)<0.005) rest=0; rows.push({m:k, rate:(k===m?z+t:rate), z, t, rest:Math.max(0,rest)}); }
+  return rows;
+}
+function selectedVorhaben(){ return VORHABEN.filter(([id])=>chk(id)).map(([,t])=>t); }
+
+/* ====== Verbindlichkeiten (dynamisch, Schritt 2) ====== */
+const VB_TYPEN=['Ratenkredit','Dispositionskredit','Kreditkarte','Privates Leasing','Sonstige'];
+let VB=[];
+function verbindlichkeiten(){
+  let rateSum=0, restSum=0;
+  VB.forEach(r=>{ rateSum+=(+r.rate||0); restSum+=(+r.rest||0); });
+  return {rateSum, restSum};
+}
+function renderVB(){
+  const list=$('vbList'); if(!list) return; list.innerHTML='';
+  if(VB.length===0){ list.insertAdjacentHTML('beforeend','<div class="hint" style="margin-bottom:10px">Keine Verbindlichkeiten erfasst.</div>'); }
+  VB.forEach((row,i)=>{
+    const div=document.createElement('div');
+    div.style.cssText='border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#f8fdfa';
+    div.innerHTML='<div style="display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;align-items:end">'
+      +'<div class="field" style="margin:0"><label>Art</label><select data-i="'+i+'" data-k="typ">'+VB_TYPEN.map(t=>'<option'+(t===row.typ?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
+      +'<div class="field" style="margin:0"><label>Rate/Monat (€)</label><input type="number" data-i="'+i+'" data-k="rate" value="'+(row.rate||0)+'"></div>'
+      +'<div class="field" style="margin:0"><label>Restschuld (€)</label><input type="number" data-i="'+i+'" data-k="rest" value="'+(row.rest||0)+'"></div>'
+      +'<button class="ghost" type="button" data-del="'+i+'" title="Entfernen" style="padding:9px 13px">✕</button>'
+      +'</div>';
+    list.appendChild(div);
+  });
+  const w=$('vSummeWrap'); if(w) w.classList.toggle('hidden', VB.length===0);
+}
+function syncVB(){ const el=$('vb_data'); if(el) el.value=JSON.stringify(VB); updateVerbSumme(); if(typeof calcFinal==='function') calcFinal(); }
+
+/* ====== Zentrale Haushaltsrechnung (für Schritt 1 & 2) ====== */
+function gatherHHR(){
+  const zweiter = val('antragTyp')==='2';
+  const age1=n('alterKN1'), age2=zweiter?n('alterKN2'):0;
+
+  const netto = n('nettoKN1') + (zweiter?n('nettoKN2'):0);
+  // Nebeneinkommen 100 %, nur bis 67 J.
+  const neben = ((age1<=NEBEN_MAX_ALTER)?n('nebenKN1'):0) + ((zweiter && age2<=NEBEN_MAX_ALTER)?n('nebenKN2'):0);
+  const nebenIgnoriert = (n('nebenKN1')+ (zweiter?n('nebenKN2'):0)) - neben;
+
+  // Mieteinnahmen (75 %) – nur wenn Objekt (teil)vermietet
+  const objVerm = (val('objNutzung')==='vermietet' || val('objNutzung')==='beides');
+  const mietErtrag = objVerm ? n('mietkalt')*MIET_ANSATZ : 0;
+
+  const kinder = n('kinderAnz');
+  const kindergeld = kinder*KINDERGELD;
+
+  // Zusätzliche Einnahmen aus Schritt 2
+  const zusatzrente=n('e_zusatzrente'), ehegatten=n('e_ehegatten'), kindesunterhalt=n('e_kindesunterhalt'),
+        elterngeld=n('e_elterngeld'), sonstEin=n('e_sonstige');
+
+  const einnahmen = netto + neben + mietErtrag + kindergeld + zusatzrente + ehegatten + kindesunterhalt + elterngeld + sonstEin;
+
+  // Ausgaben
+  const lebenshaltung = einnahmen*LEBENSHALTUNG_QUOTE;
+  let wohnkosten=0, wohnHinweis='';
+  const wohnart=val('wohnart');
+  if(wohnart==='miete'){ wohnkosten=Math.max(MIN_MIETE, n('miete')); if(n('miete')<MIN_MIETE) wohnHinweis='Mietausgabe auf Mindestansatz 600 € angehoben.'; }
+  else { wohnkosten = n('ob_nebenkosten'); } // Eigentum: nur Nebenkosten (Immobilienrate separat)
+
+  // Ratenkredite (zählen zur 20×-Grenze): Detailsummen aus Schritt 2 haben Vorrang, sonst QC-Summe
+  const vb=verbindlichkeiten();
+  const kreditRaten = (vb.rateSum>0)?vb.rateSum:n('kreditraten');
+  const bestRest = (vb.restSum>0)?vb.restSum:n('bestSchuld'); // NUR Ratenkredite -> 20×-Grenze
+
+  // Immobilienfinanzierung: nur Rate wirkt in der Haushaltsrechnung, Restschuld zählt NICHT zur 20×-Grenze
+  const immoRate = n('ob_darlehenRate')>0 ? n('ob_darlehenRate') : n('qc_immoRate');
+  const immoRest = n('ob_darlehenRest')>0 ? n('ob_darlehenRest') : n('qc_immoRest');
+
+  const unterhaltspflicht=n('a_unterhaltspflicht'), pkv=n('a_pkv'), lvrv=n('a_lvrv'), bauspar=n('a_bauspar'), sonstAus=n('a_sonstige');
+
+  const ausgaben = lebenshaltung + wohnkosten + immoRate + unterhaltspflicht + pkv + lvrv + bauspar + sonstAus + kreditRaten;
+  const ueberschuss = einnahmen - ausgaben;
+  const verfRate = ueberschuss - HHR_MIN_UEBERSCHUSS; // Rate darf Überschuss nur bis auf 100 € aufzehren
+
+  const gesamtNetto = einnahmen; // für 20×-Grenze: monatliches Gesamtnettoeinkommen inkl. anrechenbarer Posten
+
+  return {zweiter,age1,age2,netto,neben,nebenIgnoriert,mietErtrag,objVerm,kinder,kindergeld,zusatzrente,ehegatten,kindesunterhalt,elterngeld,sonstEin,
+    einnahmen,lebenshaltung,wohnart,wohnkosten,wohnHinweis,unterhaltspflicht,pkv,lvrv,bauspar,sonstAus,kreditRaten,bestRest,immoRate,immoRest,
+    ausgaben,ueberschuss,verfRate,gesamtNetto};
+}
+
+/* ====== Gemeinsame Regelprüfung ====== */
+function ruleCheck(h, wunsch, lfz){
+  const errs=[], warns=[]; let machbar=true, gruen=true;
+  const zweiter=h.zweiter;
+  const s1=val('statusKN1'), s2=val('statusKN2');
+
+  // Beschäftigung
+  const b1=BERUF[s1]||{};
+  if(b1.hard){ errs.push('KN1: '+b1.hard); machbar=false; }
+  if(zweiter){ const b2=BERUF[s2]||{};
+    if(b2.hard){ if(b2.kn2ok){ warns.push('KN2: Auszubildende sind als 2. Kreditnehmer zulässig.'); }
+      else { errs.push('KN2: '+b2.hard); machbar=false; } }
+  }
+
+  // Wohnstatus mietfrei nicht möglich
+  if(val('wohnart')==='mietfrei'){ errs.push('Wohnstatus „mietfrei / bei Eltern / beim Arbeitgeber" ist nicht möglich.'); machbar=false; }
+
+  // Alter 18–75 & Endalter 80
+  function alterErr(a,lbl){ if(a<ALTER_MIN){ errs.push(lbl+': Mindestalter '+ALTER_MIN+' J.'); machbar=false; }
+    else if(a>ALTER_MAX){ errs.push(lbl+': Höchstalter bei Antragstellung '+ALTER_MAX+' J.'); machbar=false; } }
+  alterErr(h.age1,'KN1'); if(zweiter) alterErr(h.age2,'KN2');
+  const alterEnde=Math.max(h.age1, zweiter?h.age2:0)+lfz/12;
+  if(alterEnde>ENDALTER_MAX){ errs.push('Alter bei Laufzeitende ('+alterEnde.toFixed(1)+' J.) über '+ENDALTER_MAX+' – Laufzeit verkürzen.'); machbar=false; }
+
+  // Mindesthaltedauer Immobilie (1 Jahr) – robuste Datumsprüfung
+  const eg=eigentumMonate(val('eigentumSeit'));
+  if(eg.empty){ warns.push('Bitte „Immobilie im Eigentum seit" angeben (Mindesthaltedauer 1 Jahr).'); }
+  else if(!eg.ok){ errs.push('„Immobilie im Eigentum seit": bitte gültiges Datum angeben (z. B. 03.2022).'); machbar=false; }
+  else if(eg.monate<0){ errs.push('„Immobilie im Eigentum seit" liegt in der Zukunft – das Eigentum besteht noch nicht.'); machbar=false; }
+  else if(eg.monate<MINDESTHALTE_MON){ errs.push('Mindesthaltedauer der Immobilie nicht erfüllt – Eigentum muss mind. 1 Jahr bestehen (aktuell '+eg.monate+' Monate).'); machbar=false; }
+
+  // Vorhaben
+  if(selectedVorhaben().length===0){ errs.push('Bitte mindestens eine förderfähige Modernisierungsmaßnahme auswählen.'); machbar=false; }
+
+  // Rücklastschriften / Inkasso / Pfändung (Schritt 2)
+  if(val('ruecklast')==='ja'){ errs.push('Rücklastschriften mangels Deckung vorhanden – nicht finanzierbar.'); machbar=false; }
+  if(val('inkassoPfaendung')==='ja'){ errs.push('Inkasso / Pfändung vorhanden – nicht finanzierbar.'); machbar=false; }
+
+  // Haushaltsrechnung positiv
+  if(machbar && h.ueberschuss < HHR_MIN_UEBERSCHUSS){ errs.push('Haushaltsrechnung: Überschuss muss mind. '+euro(HHR_MIN_UEBERSCHUSS)+' betragen (aktuell '+euro2(h.ueberschuss)+').'); machbar=false; }
+
+  // Hinweise
+  if(h.nebenIgnoriert>0) warns.push('Nebeneinkommen über Höchstalter 67 J. wird nicht angerechnet ('+euro(h.nebenIgnoriert)+').');
+  if(h.wohnHinweis) warns.push(h.wohnHinweis);
+  if(selectedVorhaben().length>0) { /* ok */ }
+
+  return {errs,warns,machbar,gruen,alterEnde};
+}
+
+/* ====== Maximalsumme ====== */
+function maxGreenSumme(h, zins, lfz){
+  const capRate = maxSumme(h.verfRate, zins, lfz);
+  const capVerschuldung = Math.max(0, VERSCHULDUNG_FAKTOR*h.gesamtNetto - h.bestRest);
+  return Math.max(0, Math.min(GREEN_MAX, capRate, capVerschuldung));
+}
+
+/* ==== Alternativprodukt: Berechnung & Machbarkeit ==== */
+let lastAlt={};
+function altEval(){
+  const h=gatherHHR();
+  const zweiter=h.zweiter;
+  // Eigenmiete voller Ansatz (kein Mindestansatz 600 €)
+  const wohnAlt = (val('wohnart')==='miete') ? n('miete') : h.wohnkosten;
+  const ausgabenAlt = h.ausgaben - h.wohnkosten + wohnAlt;
+  const ueberschussAlt = h.einnahmen - ausgabenAlt;
+  const verfRateAlt = ueberschussAlt - ALT_HHR_MIN;   // Rot-Grenze 0 €
+
+  const zins=n('altZins'), lfz=n('altLfz'), wunsch=n('wunsch');
+  const rate=annuitaet(wunsch,zins,lfz), gesamt=rate*lfz;
+  const maxAlt=Math.max(0, Math.min(ALT_MAX, maxSumme(verfRateAlt, zins, lfz))); // keine 20×-Grenze
+
+  const gruende=[]; let ok=true;
+  if(!ALT_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 im Alternativprodukt nicht zulässig.'); }
+  if(zweiter && !ALT_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 im Alternativprodukt nicht zulässig.'); }
+  if(val('wohnart')==='mietfrei'){ ok=false; }
+  if(selectedVorhaben().length===0){ ok=false; }
+  if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
+  if(ueberschussAlt < ALT_HHR_MIN){ ok=false; }
+  const inRange = wunsch>=ALT_MIN && wunsch<=ALT_MAX;
+  const affordable = wunsch<=maxAlt+0.5 && rate<=verfRateAlt;
+  return {h,ok,inRange,affordable,rate,gesamt,maxAlt,verfRateAlt,ueberschussAlt,wohnAlt,zins,lfz,wunsch,gruende};
+}
+
+/* ==== Blanko-Darlehen BKM: Berechnung & Machbarkeit (Mindestbehalt-Modell) ==== */
+let lastBkm={};
+function bkmEval(){
+  const h=gatherHHR();
+  const zweiter=h.zweiter;
+  // Nachgewiesene Nettoeinkünfte (Erwerbseinkommen + anrechenbare)
+  const netto = h.netto + h.neben + h.mietErtrag + h.zusatzrente + h.ehegatten + h.kindesunterhalt + h.elterngeld + h.sonstEin + h.kindergeld;
+  const erwerb = h.netto + h.neben; // für 50%-Regel-Basis (nachgewiesene Nettoeinkünfte)
+  const nettoBasis = netto; // für 50%-Regel auf Gesamt-Netto
+  // Mindestbehalt Lebenshaltung
+  const verheiratet = zweiter || val('p1_familie')==='verheiratet';
+  const behalt = (verheiratet?BKM_BEHALT_VERH:BKM_BEHALT_ALLEIN) + BKM_BEHALT_KIND*n('kinderAnz');
+  // Bestehende Belastungen: Miete (voll) + Kredite (Immobilien + Raten) + Leasing
+  const miete = (val('wohnart')==='miete') ? n('miete') : 0;
+  const immoRate = n('ob_darlehenRate')>0?n('ob_darlehenRate'):n('qc_immoRate');
+  const vb=verbindlichkeiten();
+  const krediteLeasing = (vb.rateSum>0?vb.rateSum:n('kreditraten')) + immoRate;
+  const belastungen = miete + krediteLeasing;   // Miete + Kredite + Leasing
+  const grenze50 = BKM_BELASTUNG_QUOTE*nettoBasis;
+  const regel50ok = belastungen <= grenze50 + 0.5;
+  // Verfügbar für neue Rate = Netto − Mindestbehalt − bestehende Belastungen
+  const verfRate = netto - behalt - belastungen;
+
+  // Energetischer Zinsabschlag (automatisch, wenn eine energetische Maßnahme gewählt ist)
+  const energetic = selectedVorhaben().length>0;
+  const zinsBase = n('bkmZins');
+  const zins = Math.max(0, zinsBase - (energetic?BKM_ENERG_DISC:0));
+  const lfz=BKM_LFZ, wunsch=n('wunsch');
+  const rate=annuitaet(wunsch,zins,lfz);
+  // Phasen (informativ): Phase I Vorfinanzierung, Phase II Bauspardarlehen – konstante Rate
+  const maxBkm=Math.max(0, Math.min(BKM_MAX, maxSumme(verfRate,zins,lfz)));
+
+  const gruende=[]; let ok=true;
+  if(!BKM_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 beim Blanko-Darlehen nicht zulässig.'); }
+  if(zweiter && !BKM_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 beim Blanko-Darlehen nicht zulässig.'); }
+  if(val('wohnart')==='mietfrei'){ ok=false; }
+  if(selectedVorhaben().length===0){ ok=false; }
+  if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
+  if(!regel50ok){ ok=false; gruende.push('50 %-Regel verletzt: Miete + Kredite + Leasing ('+euro(belastungen)+') über 50 % der Nettoeinkünfte ('+euro(grenze50)+').'); }
+  if(verfRate<=0){ ok=false; }
+  const inRange = wunsch>=BKM_MIN && wunsch<=BKM_MAX;
+  const affordable = wunsch<=maxBkm+0.5 && rate<=verfRate;
+  const selbst = val('statusKN1')==='selbst' || (zweiter && val('statusKN2')==='selbst');
+  return {h,ok,inRange,affordable,rate,maxBkm,verfRate,netto,behalt,belastungen,miete,krediteLeasing,immoRate,grenze50,regel50ok,verheiratet,zins,zinsBase,energetic,lfz,wunsch,selbst,gruende};
+}
+
+/* ==== Wohndarlehen Turbo: Berechnung & Machbarkeit ==== */
+let lastTurbo={};
+function turboEval(){
+  const h=gatherHHR();
+  const zweiter=h.zweiter;
+  // Wohnkosten voller Ansatz (kein 600er-Mindest), Überschuss-Grenze 0
+  const wohnT = (val('wohnart')==='miete') ? n('miete') : h.wohnkosten;
+  const ausgabenT = h.ausgaben - h.wohnkosten + wohnT;
+  const ueberschussT = h.einnahmen - ausgabenT;
+  const verfRateT = ueberschussT - TURBO_HHR_MIN;
+
+  const zins=n('turboZins'), lfz=(val('turboVariante')==='c10'?TURBO_LFZ_C10:TURBO_LFZ_C15), wunsch=n('wunsch');
+  const rate=annuitaet(wunsch,zins,lfz), gesamt=rate*lfz;
+  const maxTurbo=Math.max(0, Math.min(TURBO_MAX, maxSumme(verfRateT,zins,lfz)));
+
+  const gruende=[]; let ok=true;
+  if(!TURBO_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 beim Wohndarlehen Turbo nicht zulässig (keine Selbständigen).'); }
+  if(zweiter && !TURBO_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 beim Wohndarlehen Turbo nicht zulässig.'); }
+  if(val('statusKN1')==='selbst' || (zweiter && val('statusKN2')==='selbst')){ ok=false; }
+  if(val('wohnart')==='mietfrei'){ ok=false; }
+  if(selectedVorhaben().length===0){ ok=false; }
+  if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
+  // Alter: Beantragung vor Vollendung des 60. Lebensjahres (alle DN)
+  if(n('alterKN1')>=TURBO_MAX_ALTER || (zweiter && n('alterKN2')>=TURBO_MAX_ALTER)){ ok=false; gruende.push('Beantragung nur vor Vollendung des 60. Lebensjahres möglich.'); }
+  if(ueberschussT<TURBO_HHR_MIN){ ok=false; }
+  const inRange = wunsch>=TURBO_MIN && wunsch<=TURBO_MAX;
+  const affordable = wunsch<=maxTurbo+0.5 && rate<=verfRateT;
+  const variante = val('turboVariante')==='c10'?'Turbo Constant 10 (ca. 12 J)':'Turbo Constant 15 (ca. 22 J)';
+  return {h,ok,inRange,affordable,rate,gesamt,maxTurbo,verfRateT,ueberschussT,wohnT,zins,lfz,wunsch,variante,gruende};
+}
+
+let greenQC=false, lastCalc={}, lastSchedule=[], lastHHR={};
+
+/* ====== Alters-Slider Feedback ====== */
+function updateAgeBadge(which){
+  const zweiter=val('antragTyp')==='2';
+  const a=n('alter'+which);
+  const lfz=n('lfz');
+  $('alter'+which+'Val').textContent=a+' J.';
+  const badge=$('alter'+which+'Badge'); const ende=a+lfz/12;
+  const slider=$('alter'+which); slider.classList.remove('warn','red');
+  badge.classList.remove('warn','red');
+  if(a>ALTER_MAX){ badge.textContent='Alter > '+ALTER_MAX; badge.classList.add('red'); slider.classList.add('red'); }
+  else if(ende>ENDALTER_MAX){ badge.textContent='Endalter '+ende.toFixed(0)+' > '+ENDALTER_MAX; badge.classList.add('red'); slider.classList.add('red'); }
+  else if(ende>ENDALTER_MAX-3){ badge.textContent='Endalter '+ende.toFixed(0); badge.classList.add('warn'); slider.classList.add('warn'); }
+  else { badge.textContent='Endalter '+ende.toFixed(0); }
+}
+
+function calcQuick(){
+  const zins=n('zins'), eff=(zins+EFF_SPREAD), lfz=n('lfz'), wunsch=n('wunsch');
+  $('zinsVal').textContent=num2(zins)+' %';
+  $('effVal').textContent=num2(eff);
+  $('lfzVal').textContent=lfz+' Monate';
+  $('wunschVal').textContent=euro(wunsch);
+
+  const zweiter=val('antragTyp')==='2';
+  $('knwrap').classList.toggle('two', zweiter);
+  $('mieteWrap').classList.toggle('hidden', val('wohnart')!=='miete');
+  $('mietkaltWrap').classList.toggle('hidden', !(val('objNutzung')==='vermietet'||val('objNutzung')==='beides'));
+
+  updateAgeBadge('KN1'); if(zweiter) updateAgeBadge('KN2');
+
+  const h=gatherHHR(); lastHHR=h;
+  const rc=ruleCheck(h, wunsch, lfz);
+  let {errs,warns,machbar}=rc;
+
+  const maxFin=maxGreenSumme(h, zins, lfz);
+  const rate=annuitaet(wunsch,zins,lfz), gesamt=rate*lfz;
+
+  // Green vs. rot je nach Summe/Rahmen
+  let status='green'; // green | amber | red
+  if(!machbar){ status='red'; }
+  else {
+    if(wunsch>GREEN_MAX){ status='red'; warns.push('Wunschsumme über '+euro(GREEN_MAX)+' – außerhalb des Green-Rahmens, kein Green Energie Darlehen mehr.'); }
+    else if(wunsch<GREEN_MIN){ status='amber'; warns.push('Mindest-Darlehensbetrag im Green-Rahmen ist '+euro(GREEN_MIN)+'.'); }
+    else if(wunsch>maxFin+0.5){ status='amber'; }
+    else if(rate>h.verfRate){ status='amber'; }
+  }
+  if(machbar && maxFin<GREEN_MIN && wunsch>=GREEN_MIN){ warns.push('Verfügbare Rate/Verschuldungsgrenze lässt den Mindestbetrag von '+euro(GREEN_MIN)+' bei dieser Laufzeit nicht zu.'); }
+
+  greenQC = (status==='green');
+
+  // Kaskade: Green -> Modernisierung (blau) -> Blanko BKM (violett) -> Wohndarlehen Turbo (orange)
+  // Auch bei "amber": wenn die Green-Haushaltsrechnung die Summe nicht trägt, Ausweichprodukte prüfen
+  const greenAffordFail = machbar && wunsch>=GREEN_MIN && wunsch<=GREEN_MAX && (wunsch>maxFin+0.5 || rate>h.verfRate);
+  let alt=null, bkm=null, turbo=null, altActive=false, bkmActive=false, turboActive=false, blockReason='';
+  if(status==='red' || greenAffordFail){
+    if(!machbar) blockReason='Das Green Energie Darlehen ist mit diesen Angaben nicht möglich';
+    else if(wunsch>GREEN_MAX) blockReason='Die Wunschsumme liegt über 75.000 € (Green-Rahmen)';
+    else if(greenAffordFail) blockReason='Die Green-Haushaltsrechnung trägt diese Summe nicht';
+    else blockReason='Der Green-Rahmen ist nicht erfüllt';
+    alt=altEval(); lastAlt=alt;
+    bkm=bkmEval(); lastBkm=bkm;
+    turbo=turboEval(); lastTurbo=turbo;
+    const altOK = alt.ok && alt.inRange && alt.affordable;
+    const bkmOK = bkm.ok && bkm.inRange && bkm.affordable;
+    const turboOK = turbo.ok && turbo.inRange && turbo.affordable;
+    const selbst = (val('statusKN1')==='selbst') || (val('antragTyp')==='2' && val('statusKN2')==='selbst');
+    if(selbst){ if(bkmOK) bkmActive=true; else if(altOK) altActive=true; }   // Selbständige: BKM bevorzugt (Turbo ausgeschlossen)
+    else {
+      if(altOK) altActive=true;
+      else if(bkmOK) bkmActive=true;
+      else if(turboOK) turboActive=true;   // letzte Alternative
+    }
+  }
+  activeProduct = turboActive ? 'turbo' : (bkmActive ? 'bkm' : (altActive ? 'alt' : 'green'));
+  const anyAlt = altActive || bkmActive || turboActive;
+  renderAltPanel(altActive?alt:null, blockReason);
+  renderBkmPanel(bkmActive?bkm:null, blockReason);
+  renderTurboPanel(turboActive?turbo:null, blockReason);
+
+  // Bei Ausweichprodukt die grüne Berechnung ausblenden – es wird komplett umgestellt
+  $('greenErgebnisCard').classList.toggle('hidden', anyAlt);
+  $('greenCondRow').classList.toggle('hidden', anyAlt);
+  $('greenCondAltHint').classList.toggle('hidden', !anyAlt);
+  setProductTheme(activeProduct);
+
+  const bar=$('resultbar'), rbt=$('rbText'); bar.className='resultbar';
+  const rbMaxLbl=$('rbMaxLbl');
+  if(turboActive){
+    bar.classList.add('rb-turbo'); rbt.textContent='Wohndarlehen Turbo – Vorschlag';
+    $('rbRate').textContent=euro2(turbo.rate);
+    if(rbMaxLbl) rbMaxLbl.textContent='Max. Turbo-Summe';
+    $('rbMax').textContent=euro(Math.max(0,turbo.maxTurbo));
+  } else if(bkmActive){
+    bar.classList.add('rb-bkm'); rbt.textContent='Blanko-Darlehen (BKM) – Vorschlag';
+    $('rbRate').textContent=euro2(bkm.rate);
+    if(rbMaxLbl) rbMaxLbl.textContent='Max. BKM-Summe';
+    $('rbMax').textContent=euro(Math.max(0,bkm.maxBkm));
+  } else if(altActive){
+    bar.classList.add('rb-alt'); rbt.textContent='Alternativ-Angebot: Modernisierungsdarlehen';
+    $('rbRate').textContent=euro2(alt.rate);
+    if(rbMaxLbl) rbMaxLbl.textContent='Max. Alt-Summe';
+    $('rbMax').textContent=euro(Math.max(0,alt.maxAlt));
+  } else {
+    if(rbMaxLbl) rbMaxLbl.textContent='Max. Green-Summe';
+    if(status==='red'){ bar.classList.add('rb-red'); rbt.textContent = !machbar?'Finanzierung nicht möglich':'Kein Green-Rahmen (rot)'; }
+    else if(status==='amber'){ bar.classList.add('rb-amber'); rbt.textContent='Anpassung nötig'; }
+    else { bar.classList.add('rb-green'); rbt.textContent='Green – machbar'; }
+    $('rbRate').textContent=(machbar)?euro2(rate):'–';
+    $('rbMax').textContent=machbar?euro(Math.max(0,maxFin)):'–';
+  }
+
+  // Summen-Slider farblich
+  const ws=$('wunsch'); ws.classList.remove('warn','red'); const wv=$('wunschVal'); wv.classList.remove('warn','red');
+  if(!anyAlt && wunsch>GREEN_MAX){ ws.classList.add('red'); wv.classList.add('red'); }
+  else if(!anyAlt && machbar && wunsch>maxFin+0.5){ ws.classList.add('warn'); wv.classList.add('warn'); }
+
+  const ab=$('adjustBox');
+  const zielMax=Math.min(GREEN_MAX,maxFin);
+  if(!anyAlt && machbar && ((wunsch>maxFin+0.5)||(wunsch>GREEN_MAX)) && zielMax>=GREEN_MIN){ ab.style.display='block';
+    $('adjustText').textContent='Machbar im Green-Rahmen sind aktuell bis '+euro(Math.floor(zielMax/500)*500)+' bei '+lfz+' Monaten.'; }
+  else ab.style.display='none';
+
+  $('dWunsch').textContent=euro(wunsch);
+  $('dLfz').textContent=lfz+' Monate';
+  $('dKond').textContent=num2(zins)+' % / '+num2(eff)+' %';
+  $('dRate').textContent=euro2(rate);
+  $('dGesamt').textContent=euro2(gesamt);
+
+  renderHHR('hhrTable', h, rate, maxFin);
+
+  const ul=$('msgs'); ul.innerHTML='';
+  errs.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="err">✕ '+m+'</li>'));
+  warns.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="warn">! '+m+'</li>'));
+  if(status==='green'){ ul.insertAdjacentHTML('beforeend','<li class="ok">✓ Green – machbar. Verfügbare Rate rund '+euro2(h.verfRate)+' / Monat, Überschuss nach Rate '+euro2(h.ueberschuss-rate)+'.</li>'); }
+  else if(turboActive){ ul.insertAdjacentHTML('beforeend','<li class="ok" style="background:var(--turbobg);color:#9a3412;border-color:var(--turboborder)">🔶 Wohndarlehen Turbo verfügbar – Details im orangen Feld oberhalb.</li>'); }
+  else if(bkmActive){ ul.insertAdjacentHTML('beforeend','<li class="ok" style="background:var(--bkmbg);color:#4a2a91;border-color:var(--bkmborder)">💜 Blanko-Darlehen (BKM) verfügbar – Details im violetten Feld oberhalb.</li>'); }
+  else if(altActive){ ul.insertAdjacentHTML('beforeend','<li class="ok" style="background:var(--altbg);color:#175a92;border-color:var(--altborder)">💙 Alternativ-Angebot verfügbar – Details im blauen Feld oberhalb.</li>'); }
+
+  $('toStep2').disabled = !(greenQC || altActive || bkmActive || turboActive);
+
+  lastSchedule = amortSchedule(wunsch, zins, lfz);
+  const tb=$('amortBody'); tb.innerHTML='';
+  lastSchedule.forEach(r=>{ tb.insertAdjacentHTML('beforeend',
+    '<tr><td>'+r.m+'</td><td>'+num2(r.rate)+'</td><td>'+num2(r.z)+'</td><td>'+num2(r.t)+'</td><td>'+num2(r.rest)+'</td></tr>'); });
+
+  lastCalc={zins,eff,lfz,wunsch,rate,gesamt,maxFin,status,machbar,alterEnde:rc.alterEnde,vorhaben:selectedVorhaben()};
+}
+
+function renderHHR(tableId, h, rate, maxFin){
+  const t=$(tableId); if(!t)return;
+  const line=(k,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+k+'</td><td>'+v+'</td></tr>';
+  let html='';
+  html+=line('Einnahmen gesamt', euro2(h.einnahmen));
+  html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
+  if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen (100 %)', euro2(h.neben),'sub');
+  if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  const zusatz=h.zusatzrente+h.ehegatten+h.kindesunterhalt+h.elterngeld+h.sonstEin;
+  if(zusatz>0) html+=line('&nbsp;&nbsp;Weitere Einnahmen', euro2(zusatz),'sub');
+  html+=line('Ausgaben gesamt', '− '+euro2(h.ausgaben));
+  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;Wohnkosten', euro2(h.wohnkosten),'sub');
+  if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate <span class="hint">(nicht in 20×)</span>', euro2(h.immoRate),'sub');
+  if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
+  const fix=h.unterhaltspflicht+h.pkv+h.lvrv+h.bauspar+h.sonstAus;
+  if(fix>0) html+=line('&nbsp;&nbsp;Versich./sonstige Ausgaben', euro2(fix),'sub');
+  html+=line('Überschuss vor neuer Rate', euro2(h.ueberschuss),'total');
+  html+=line('Neue Darlehensrate', '− '+euro2(rate));
+  html+=line('Überschuss nach Rate (min. 100 €)', euro2(h.ueberschuss-rate),'total');
+  html+=line('20×-Grenze: Ratenkredite + neues Darlehen', euro2(h.bestRest+n('wunsch')) +' / '+euro2(20*h.gesamtNetto),'sub');
+  t.innerHTML=html;
+}
+
+// Kompletter Theme-Wechsel (Green / Modernisierung / Blanko-BKM / Turbo)
+function setProductTheme(product){
+  const isAlt = product==='alt', isBkm = product==='bkm', isTurbo = product==='turbo';
+  const anyAlt = isAlt||isBkm||isTurbo;
+  document.body.classList.toggle('altmode', isAlt);
+  document.body.classList.toggle('bkmmode', isBkm);
+  document.body.classList.toggle('turbomode', isTurbo);
+  $('switchBar').classList.toggle('hidden', !anyAlt);
+  $('switchBar').classList.toggle('bkm', isBkm);
+  $('switchBar').classList.toggle('turbo', isTurbo);
+  $('eckGreen').classList.toggle('hidden', anyAlt);
+  $('eckAlt').classList.toggle('hidden', !isAlt);
+  $('eckBkm').classList.toggle('hidden', !isBkm);
+  $('eckTurbo').classList.toggle('hidden', !isTurbo);
+  $('prodChip').innerHTML = isTurbo ? '🔶 Wohndarlehen Turbo' : (isBkm ? '💜 Blanko-Darlehen (BKM)' : (isAlt ? '💙 Modernisierungs-Privatdarlehen' : '☀️ Green Energie Darlehen'));
+  $('brandLeaf').textContent = isTurbo ? '🔶' : (isBkm ? '💜' : (isAlt ? '🏠' : '🌿'));
+  $('switchTxt').innerHTML = isTurbo
+    ? '🔶 Sie sind im <b>Wohndarlehen Turbo</b> (letzte Alternative) – lange Laufzeit, niedrigere Rate.'
+    : (isBkm
+      ? '💜 Sie sind im <b>Blanko-Darlehen (BKM)</b> – nimmt auch Selbständige, andere Konditionen &amp; Unterlagen.'
+      : '💙 Sie sind im <b>Modernisierungs-Privatdarlehen</b> – andere Konditionen &amp; Unterlagen.');
+  $('qcEmployNote').innerHTML = isTurbo
+    ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner. <b>Keine Selbständigen</b>; nur Eigentümer; Beantragung vor dem 60. Lebensjahr.'
+    : (isBkm
+      ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner, Hausfrau/-mann und <b>Selbständige/Freiberufler</b> (aktiv im Bestand seit ≥ 24 Monaten).'
+      : (isAlt
+        ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner, Hausfrau/-mann. Selbständige/Freiberufler nach gesonderter Prüfung. Zeitarbeit und Grenzgänger sind nicht möglich.'
+        : 'Zulässig: Arbeiter, Angestellte, Beamte, Rentner. Auszubildende nur als 2. Kreditnehmer. Selbständige/Freiberufler, Zeitarbeit und Grenzgänger sind nicht möglich.'));
+}
+function renderAltPanel(alt, reason){
+  const p=$('altPanel'); if(!p) return;
+  if(!alt){ p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  $('altReason').innerHTML=(reason?('<b>'+reason+'.</b> '):'')+'Wir schlagen Ihnen ein alternatives Modernisierungsdarlehen mit anderen Konditionen und Unterlagen vor:';
+  $('altZinsV').textContent=num2(alt.zins);
+  $('altZinsLbl').textContent=num2(alt.zins)+' %';
+  $('altLfzLbl').textContent=alt.lfz+' Monate ('+(alt.lfz/12).toFixed(0)+' J.)';
+  $('altWunsch').textContent=euro(alt.wunsch);
+  $('altLfzD').textContent=alt.lfz+' Monate';
+  $('altRate').textContent=euro2(alt.rate);
+  $('altMax').textContent=euro(alt.maxAlt);
+  $('altNote').innerHTML='Andere Unterlagen erforderlich (u. a. Einkommensteuerbescheide der letzten 2 Jahre, unterschriebene Selbstauskunft inkl. SCHUFA-Einverständnis, Grundbuchauszug &lt; 6 Monate, Nachweis Eigenmiete). '
+    +'Bundesweit verfügbar (Sondervereinbarung, keine PLZ-Begrenzung). Selbständige/Freiberufler nach gesonderter Prüfung. Legitimation per PostIdent oder IDnow.';
+}
+
+function renderHHRalt(tableId, alt, rate){
+  const t=$(tableId); if(!t)return; const h=alt.h;
+  const line=(k,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+k+'</td><td>'+v+'</td></tr>';
+  let html='';
+  html+=line('Einnahmen gesamt', euro2(h.einnahmen));
+  html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
+  if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen', euro2(h.neben),'sub');
+  if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  const ausgabenAlt = h.ausgaben - h.wohnkosten + alt.wohnAlt;
+  html+=line('Ausgaben gesamt', '− '+euro2(ausgabenAlt));
+  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;Wohnkosten (Eigenmiete voll)', euro2(alt.wohnAlt),'sub');
+  if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
+  if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
+  html+=line('Überschuss vor Rate', euro2(alt.ueberschussAlt),'total');
+  html+=line('Neue Rate', '− '+euro2(rate));
+  html+=line('Überschuss nach Rate (min. 0 €)', euro2(alt.ueberschussAlt-rate),'total');
+  t.innerHTML=html;
+}
+
+function renderBkmPanel(bkm, reason){
+  const p=$('bkmPanel'); if(!p) return;
+  if(!bkm){ p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  $('bkmReason').innerHTML=(reason?('<b>'+reason+'.</b> '):'')+'Wir schlagen Ihnen das Blanko-Darlehen (BKM) vor – nimmt auch Selbständige, ohne Grundschuld:';
+  $('bkmZinsV').textContent=bkm.energetic ? (num2(bkm.zinsBase)+' − '+num2(BKM_ENERG_DISC)+' = '+num2(bkm.zins)) : num2(bkm.zinsBase);
+  $('bkmZinsLbl').textContent=num2(bkm.zinsBase)+' %'+(bkm.energetic?(' → energetisch '+num2(bkm.zins)+' %'):'');
+  $('bkmWunsch').textContent=euro(bkm.wunsch);
+  // Phasen-Aufteilung (informativ): konstante Rate; Phase I Vorfinanzierung, Phase II Bauspardarlehen
+  $('bkmP1').textContent=euro2(bkm.rate)+'  ·  '+BKM_PHASE1+' Mon.';
+  $('bkmP2').textContent=euro2(bkm.rate)+'  ·  '+BKM_PHASE2+' Mon.';
+  $('bkmRate').textContent=euro2(bkm.rate);
+  $('bkmMax').textContent=euro(bkm.maxBkm);
+  renderHHRbkm('bkmHHR', bkm);
+  $('bkmNote').innerHTML=(bkm.energetic?('<b>Energetischer Zinsabschlag −'+num2(BKM_ENERG_DISC)+' % automatisch berücksichtigt</b> (energetische Maßnahme gewählt). Für nicht-energetische Sanierungen gilt der Basiszins '+num2(bkm.zinsBase)+' %. '):'')+'Sofortauszahlung ohne Grundschuld (gegen Abtretung von Lohn-/Gehaltsansprüchen). Voraussetzung bei Selbständigen und Mietern: aktiv im Bestand seit ≥ 24 Monaten; bei Eigentum ab 24 Monaten nach Grundbucheintragung. Konstante Rate über 13 J 1 M (Phase I Vorfinanzierung 48 Mon., Phase II Bauspardarlehen 109 Mon.). Alle Blankodarlehen einer Person max. 50.000 €. Andere Unterlagen (u. a. Bilanzen/BWA bei Selbständigen, Einkommensteuerbescheide, Kontoauszüge 8 Wochen ab 10.000 €).';
+}
+function renderHHRbkm(tableId, bkm){
+  const t=$(tableId); if(!t)return;
+  const line=(k,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+k+'</td><td>'+v+'</td></tr>';
+  let html='';
+  html+=line('Nachgewiesene Nettoeinkünfte', euro2(bkm.netto));
+  html+=line('&nbsp;&nbsp;Mindestbehalt Lebenshaltung', '− '+euro2(bkm.behalt),'sub');
+  html+=line('&nbsp;&nbsp;'+(bkm.verheiratet?'verheiratet 1.350 €':'alleinstehend 1.100 €')+' + 250 €/Kind', '', 'sub');
+  html+=line('&nbsp;&nbsp;Miete + Kredite + Leasing', '− '+euro2(bkm.belastungen),'sub');
+  html+=line('&nbsp;&nbsp;davon 50 %-Grenze', euro2(bkm.grenze50)+(bkm.regel50ok?'  ✓':'  ✕'),'sub');
+  html+=line('Verfügbar für neue Rate', euro2(bkm.verfRate),'total');
+  html+=line('BKM-Monatsrate', '− '+euro2(bkm.rate));
+  html+=line('Verbleib nach Rate', euro2(bkm.verfRate-bkm.rate),'total');
+  t.innerHTML=html;
+}
+
+function renderTurboPanel(turbo, reason){
+  const p=$('turboPanel'); if(!p) return;
+  if(!turbo){ p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  $('turboReason').innerHTML=(reason?('<b>'+reason+'.</b> '):'')+'Als letzte Alternative bietet sich das Wohndarlehen Turbo an – lange Laufzeit senkt die Rate:';
+  $('turboZinsV').textContent=num2(turbo.zins);
+  $('turboZinsLbl').textContent=num2(turbo.zins)+' %';
+  $('turboWunsch').textContent=euro(turbo.wunsch);
+  $('turboLfzD').textContent=turbo.lfz+' Monate ('+(turbo.lfz/12).toFixed(0)+' J.) · '+turbo.variante;
+  $('turboRate').textContent=euro2(turbo.rate);
+  $('turboMax').textContent=euro(turbo.maxTurbo);
+  renderHHRturbo('turboHHR', turbo);
+  $('turboNote').innerHTML='Ohne grundbuchliche Sicherstellung, konstante Raten. Voraussetzungen: wohnungswirtschaftliche Verwendung (außer Neubau/Kauf/Umfinanzierung), Wohnsitz aller Antragsteller in Deutschland, eingetragener Eigentümer einer Wohnimmobilie, Familienstand nicht „getrennt lebend", Beschäftigung ≥ 6 Monate. Mehr als 50 % der Mittelverwendung sind vor Auszahlung nachzuweisen (Handwerker-/Baumaterialrechnungen o. Ä.). Sonderkonditionen für energetische Sanierungen möglich (Klima Turbo).';
+}
+function renderHHRturbo(tableId, turbo){
+  const t=$(tableId); if(!t)return; const h=turbo.h;
+  const line=(k,v,cls)=>'<tr class="'+(cls||'')+'"><td>'+k+'</td><td>'+v+'</td></tr>';
+  let html='';
+  html+=line('Einnahmen gesamt', euro2(h.einnahmen));
+  html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
+  if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen', euro2(h.neben),'sub');
+  if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  const ausgabenT = h.ausgaben - h.wohnkosten + turbo.wohnT;
+  html+=line('Ausgaben gesamt', '− '+euro2(ausgabenT));
+  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;Wohnkosten', euro2(turbo.wohnT),'sub');
+  if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
+  if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
+  html+=line('Überschuss vor Rate', euro2(turbo.ueberschussT),'total');
+  html+=line('Turbo-Monatsrate (lange Laufzeit)', '− '+euro2(turbo.rate));
+  html+=line('Überschuss nach Rate', euro2(turbo.ueberschussT-turbo.rate),'total');
+  t.innerHTML=html;
+}
+
+function fillStep2FromQC(){
+  const zweiter=val('antragTyp')==='2';
+  ['p2col','p2adrcol','b2col'].forEach(id=>{ if($(id)) $(id).style.display=zweiter?'block':'none'; });
+  const txt=v=>(BERUF[v]||{}).t||'';
+  $('b1_gruppe').value=txt(val('statusKN1'));
+  $('b2_gruppe').value=txt(val('statusKN2'));
+  $('b1_branche').value=val('brancheKN1');
+  $('b2_branche').value=val('brancheKN2');
+  $('f1_netto').value=val('nettoKN1');
+  $('f2_netto').value=val('nettoKN2');
+  $('e_neben').value = (n('nebenKN1')+(zweiter?n('nebenKN2'):0));
+  $('e_kinderAnz').value=val('kinderAnz');
+  const objVerm=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+  $('e_mietkalt').value = objVerm ? (n('mietkalt')*MIET_ANSATZ).toFixed(2) : '0';
+  $('a_miete').value = (val('wohnart')==='miete') ? Math.max(MIN_MIETE,n('miete')) : 0;
+  $('p1_wohnart').value = {eigentum:'Im eigenen Haus/Wohnung',miete:'Zur Miete',mietfrei:'Mietfrei/bei Eltern/AG'}[val('wohnart')]||'';
+  $('ob_eigentumSeit').value=val('eigentumSeit');
+  if(!n('ob_darlehenRate') && n('qc_immoRate')) $('ob_darlehenRate').value=val('qc_immoRate');
+  if(!n('ob_darlehenRest') && n('qc_immoRest')) $('ob_darlehenRest').value=val('qc_immoRest');
+  $('ob_nutzung').value={eigen:'Eigengenutzt',vermietet:'Vermietet',beides:'Teilweise vermietet'}[val('objNutzung')]||'';
+  $('ob_mietkalt').value=val('mietkalt');
+  $('ob_vorhaben').value=selectedVorhaben().join(' · ')||'—';
+  updateKN2AddrUI();
+  updateObjektAddrUI();
+  renderVB();
+  updateVerbSumme();
+  updateStep2Visibility();
+}
+
+function updateVerbSumme(){
+  const vb=verbindlichkeiten();
+  const el=$('v_summe'); if(el) el.value = euro2(vb.rateSum)+' / Monat  ·  Restschuld '+euro2(vb.restSum);
+}
+
+// Nur relevante Felder in Schritt 2 zeigen
+function fieldWrap(id){ const e=$(id); return e?e.closest('.field'):null; }
+function toggleField(id, show){ const f=fieldWrap(id); if(f) f.classList.toggle('hidden', !show); }
+function updateStep2Visibility(){
+  const objVerm=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+  const hasKids = n('kinderAnz')>0;
+  const hasNeben = (n('nebenKN1')+ (val('antragTyp')==='2'?n('nebenKN2'):0))>0;
+  toggleField('e_mietkalt', objVerm);
+  toggleField('ob_mietkalt', objVerm);
+  toggleField('e_kinderAnz', hasKids);
+  toggleField('e_kindesunterhalt', hasKids);
+  toggleField('e_neben', hasNeben);
+}
+
+function showStep(k){
+  $('step1').classList.toggle('hidden', k!==1);
+  $('step2').classList.toggle('hidden', k!==2);
+  $('step3').classList.toggle('hidden', k!==3);
+  $('stepTab1').className='step '+(k===1?'active':(k>1?'done':''));
+  $('stepTab2').className='step '+(k===2?'active':(k>2?'done':''));
+  $('stepTab3').className='step '+(k===3?'active':'');
+  try{window.scrollTo(0,0);}catch(e){}
+}
+
+function calcFinal(){
+  // Übernahme abhängiger Felder
+  const zweiter=val('antragTyp')==='2';
+  $('e_neben').value = (n('nebenKN1')+(zweiter?n('nebenKN2'):0));
+  const objVerm=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+  $('e_mietkalt').value = objVerm ? (n('mietkalt')*MIET_ANSATZ).toFixed(2) : '0';
+  $('a_miete').value = (val('wohnart')==='miete') ? Math.max(MIN_MIETE,n('miete')) : 0;
+  updateVerbSumme();
+  updateStep2Visibility();
+
+  // ---- Wohndarlehen Turbo: eigene finale Prüfung ----
+  if(activeProduct==='turbo'){
+    const zweiter=val('antragTyp')==='2';
+    const turbo=turboEval(); lastTurbo=turbo; lastHHR=turbo.h;
+    const wunschT=n('wunsch'), rateT=turbo.rate;
+    const errs=[], warns=[]; let machbar=turbo.ok;
+    (turbo.gruende||[]).forEach(g=>errs.push(g));
+    if(!(wunschT>=TURBO_MIN && wunschT<=TURBO_MAX)){ errs.push('Darlehensbetrag außerhalb 50.000–75.000 €.'); machbar=false; }
+    if(wunschT>turbo.maxTurbo+0.5 || rateT>turbo.verfRateT){ errs.push('Rate nicht tragbar – Haushaltsüberschuss muss ≥ 0 € bleiben.'); machbar=false; }
+    if(val('p1_familie')==='getrennt lebend' || (zweiter && val('p2_familie')==='getrennt lebend')){ errs.push('Familienstand „getrennt lebend" ist beim Wohndarlehen Turbo nicht zulässig.'); machbar=false; }
+    // Beschäftigung >= 6 Monate
+    function seit6(p,lbl){ const m=monatDiff(val(p+'_seit')); if(m!==null && m<6) warns.push(lbl+': Beschäftigung muss ohne Unterbrechung mind. 6 Monate beim aktuellen Arbeitgeber bestehen.'); }
+    seit6('b1','KN1'); if(zweiter) seit6('b2','KN2');
+    const kostenT=n('ob_kosten'), eigenT=n('ob_eigenmittel');
+    if(kostenT===0) warns.push('Mehr als 50 % der Mittelverwendung vor Auszahlung nachweisen (Handwerker-/Baumaterialrechnungen, datiert nach Antragstellung).');
+    warns.push('Voraussetzungen: eingetragener Eigentümer einer Wohnimmobilie in Deutschland; wohnungswirtschaftliche Verwendung (kein Neubau/Kauf/Umfinanzierung).');
+    warns.push('Konstante Rate über '+turbo.variante+'. Ohne grundbuchliche Sicherstellung.');
+    renderHHRturbo('hhrTable2', turbo);
+    const fb=$('finalBox'), ft=$('finalText'); fb.className='verdict';
+    if(errs.length||!machbar){ fb.classList.add('v-red'); fb.querySelector('.icon').textContent='✕'; ft.textContent='Finale Prüfung (Wohndarlehen Turbo): Ablehnungsgrund vorhanden.'; }
+    else if(warns.length){ fb.classList.add('v-amber'); fb.querySelector('.icon').textContent='!'; ft.textContent='Wohndarlehen Turbo möglich – bitte Hinweise/Unterlagen beachten.'; }
+    else { fb.classList.add('v-green'); fb.querySelector('.icon').textContent='✓'; ft.textContent='Wohndarlehen Turbo: alle Kriterien erfüllt.'; }
+    const ul=$('finalMsgs'); ul.innerHTML='';
+    errs.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="err">✕ '+m+'</li>'));
+    warns.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="warn">! '+m+'</li>'));
+    window._finalErrs=errs; window._finalWarns=warns;
+    return;
+  }
+
+  // ---- Blanko-Darlehen BKM: eigene finale Prüfung ----
+  if(activeProduct==='bkm'){
+    const zweiter=val('antragTyp')==='2';
+    const bkm=bkmEval(); lastBkm=bkm; lastHHR=bkm.h;
+    const wunschB=n('wunsch'), rateB=bkm.rate;
+    const errs=[], warns=[]; let machbar=bkm.ok;
+    (bkm.gruende||[]).forEach(g=>errs.push(g));
+    if(!(wunschB>=BKM_MIN && wunschB<=BKM_MAX)){ errs.push('Darlehensbetrag außerhalb 5.000–50.000 €.'); machbar=false; }
+    if(wunschB>bkm.maxBkm+0.5 || rateB>bkm.verfRate){ errs.push('Rate nicht tragbar – der Mindestbehalt für die Lebenshaltung muss verbleiben.'); machbar=false; }
+    if(bkm.selbst) warns.push('Selbständige/Freiberufler: aktiv im Bestand seit ≥ 24 Monaten erforderlich – Bilanzen (3 Jahre), aktuelle BWA und Einkommensteuerbescheid einreichen.');
+    if(val('wohnart')==='miete') warns.push('Mieter: aktiv im Bestand seit ≥ 24 Monaten erforderlich (regelmäßig sparen/tilgen).');
+    if(wunschB>=10000) warns.push('Ab 10.000 € Darlehen: Kontoauszüge der letzten 8 Wochen erforderlich.');
+    warns.push('Verwendung: Renovierung/Modernisierung bzw. Ablösung wohnwirtschaftlicher Darlehen – keine Finanzierungsspitzen. Konstante Rate über 13 J 1 M.');
+    renderHHRbkm('hhrTable2', bkm);
+    const fb=$('finalBox'), ft=$('finalText'); fb.className='verdict';
+    if(errs.length||!machbar){ fb.classList.add('v-red'); fb.querySelector('.icon').textContent='✕'; ft.textContent='Finale Prüfung (Blanko-Darlehen BKM): Ablehnungsgrund vorhanden.'; }
+    else if(warns.length){ fb.classList.add('v-amber'); fb.querySelector('.icon').textContent='!'; ft.textContent='Blanko-Darlehen (BKM) möglich – bitte Hinweise/Unterlagen beachten.'; }
+    else { fb.classList.add('v-green'); fb.querySelector('.icon').textContent='✓'; ft.textContent='Blanko-Darlehen (BKM): alle Kriterien erfüllt.'; }
+    const ul=$('finalMsgs'); ul.innerHTML='';
+    errs.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="err">✕ '+m+'</li>'));
+    warns.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="warn">! '+m+'</li>'));
+    window._finalErrs=errs; window._finalWarns=warns;
+    return;
+  }
+
+  // ---- Alternativprodukt: eigene finale Prüfung ----
+  if(activeProduct==='alt'){
+    const zweiter=val('antragTyp')==='2';
+    const alt=altEval(); lastAlt=alt; lastHHR=alt.h;
+    const zinsA=n('altZins'), lfzA=n('altLfz'), wunschA=n('wunsch'), rateA=annuitaet(wunschA,zinsA,lfzA);
+    const errs=[], warns=[]; let machbar=alt.ok;
+    (alt.gruende||[]).forEach(g=>errs.push(g));
+    if(!(wunschA>=ALT_MIN && wunschA<=ALT_MAX)){ errs.push('Darlehensbetrag außerhalb 25.000–100.000 €.'); machbar=false; }
+    if(wunschA>alt.maxAlt+0.5 || rateA>alt.verfRateAlt){ errs.push('Rate nicht tragbar – der Haushaltsüberschuss muss ≥ 0 € bleiben.'); machbar=false; }
+    const kostenA=n('ob_kosten'), eigenA=n('ob_eigenmittel');
+    if(kostenA>0 && (kostenA-eigenA)<wunschA-0.5) warns.push('Wunschsumme übersteigt Kosten abzüglich Eigenmittel – Darlehen ist zweckgebunden.');
+    if(kostenA===0) warns.push('Detaillierte Aufstellung der Modernisierungskosten erforderlich.');
+    if(val('statusKN1')==='selbst'||(zweiter&&val('statusKN2')==='selbst')) warns.push('Selbständige/Freiberufler: Anrechnung nach gesonderter Prüfung.');
+    warns.push('Andere Unterlagen: u. a. Einkommensteuerbescheide, Selbstauskunft inkl. SCHUFA, Grundbuchauszug < 6 Monate.');
+    renderHHRalt('hhrTable2', alt, rateA);
+    const fb=$('finalBox'), ft=$('finalText'); fb.className='verdict';
+    if(errs.length||!machbar){ fb.classList.add('v-red'); fb.querySelector('.icon').textContent='✕'; ft.textContent='Finale Prüfung (Alternativprodukt): Ablehnungsgrund vorhanden.'; }
+    else if(warns.length){ fb.classList.add('v-amber'); fb.querySelector('.icon').textContent='!'; ft.textContent='Modernisierungs-Privatdarlehen möglich – bitte Hinweise/Unterlagen beachten.'; }
+    else { fb.classList.add('v-green'); fb.querySelector('.icon').textContent='✓'; ft.textContent='Alternativprodukt: alle Kriterien erfüllt.'; }
+    const ul=$('finalMsgs'); ul.innerHTML='';
+    errs.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="err">✕ '+m+'</li>'));
+    warns.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="warn">! '+m+'</li>'));
+    window._finalErrs=errs; window._finalWarns=warns;
+    return;
+  }
+
+  const wunsch=n('wunsch'), lfz=n('lfz'), zins=n('zins');
+  const h=gatherHHR(); lastHHR=h;
+  const rc=ruleCheck(h, wunsch, lfz);
+  let {errs,warns,machbar}=rc;
+
+  // Befristung: Darlehen muss innerhalb der Befristung zurückgezahlt sein
+  function befristCheck(p,lbl){ if(val(p+'_status')==='befristet'){ const bis=monatBis(val(p+'_befristet'));
+    if(bis===null){ warns.push(lbl+': befristet – „Befristet bis" angeben; Darlehen muss innerhalb der Befristung zurückgezahlt sein.'); }
+    else if(lfz>bis){ errs.push(lbl+': Befristung – Laufzeit ('+lfz+' Mon.) reicht über die Befristung ('+bis+' Mon.) hinaus. Das Darlehen muss innerhalb der Befristung zurückgezahlt sein.'); machbar=false; } } }
+  befristCheck('b1','KN1'); if(zweiter) befristCheck('b2','KN2');
+
+  // Mindestbeschäftigungsdauer / Probezeit
+  function beschCheck(p,lbl){ const seitM=monatDiff(val(p+'_seit'));
+    const unbefristet = val(p+'_status')==='unbefristet';
+    const probe = chk(p+'_probe');
+    if(seitM!==null && seitM<6){ if(unbefristet && !probe){ /* entfällt */ }
+      else { warns.push(lbl+': Beschäftigung < 6 Monate – nur mit AG-Bestätigung über bestandene Probezeit und Arbeitsvertrag möglich.'); } }
+    if(probe) warns.push(lbl+': in Probezeit – AG-Bestätigung erforderlich.'); }
+  beschCheck('b1','KN1'); if(zweiter) beschCheck('b2','KN2');
+
+  // Kurzarbeit / Kurzarbeitergeld: nicht möglich
+  if(chk('b1_kurzarbeit')){ errs.push('KN1: Kurzarbeit / Kurzarbeitergeld wird nicht akzeptiert.'); machbar=false; }
+  if(zweiter && chk('b2_kurzarbeit')){ errs.push('KN2: Kurzarbeit / Kurzarbeitergeld wird nicht akzeptiert.'); machbar=false; }
+
+  // Nebeneinkommen: Ansatz 100 %, aber Mindestbeschäftigungsdauer 6 Monate + Höchstalter 67 J.
+  if(n('nebenKN1')>0 || (zweiter && n('nebenKN2')>0)) warns.push('Nebeneinkommen wird nur bei Mindestbeschäftigungsdauer von 6 Monaten und bis Höchstalter 67 J. angerechnet (Nachweise beifügen).');
+
+  // Kostenvoranschlag / Zweckbindung
+  const kosten=n('ob_kosten'), eigen=n('ob_eigenmittel');
+  if(kosten>0 && (kosten-eigen) < wunsch-0.5) warns.push('Wunschsumme ('+euro(wunsch)+') übersteigt Kosten abzüglich Eigenmittel ('+euro(kosten-eigen)+') – Darlehen ist zweckgebunden.');
+  if(kosten===0) warns.push('Kostenvoranschlag/Gesamtkosten der Maßnahme angeben (Zweckbindung).');
+
+  // 20×-Verschuldungsgrenze: NUR Ratenkredite + neues Darlehen (Immobilienkredite zählen NICHT mit)
+  const gesamtNachDarlehen = h.bestRest + wunsch;
+  const grenze = VERSCHULDUNG_FAKTOR*h.gesamtNetto;
+  if(gesamtNachDarlehen > grenze+0.5) errs.push('Verschuldung aus Ratenkrediten + neuem Darlehen ('+euro(gesamtNachDarlehen)+') übersteigt die 20×-Grenze ('+euro(grenze)+'). Hinweis: Immobilienkredite zählen hier nicht mit.'), machbar=false;
+
+  // Green-Rahmen
+  let statusRed=false;
+  if(wunsch>GREEN_MAX){ warns.push('Wunschsumme über '+euro(GREEN_MAX)+' – kein Green Energie Darlehen (rot).'); statusRed=true; }
+  else if(wunsch<GREEN_MIN){ warns.push('Unter Mindestbetrag '+euro(GREEN_MIN)+'.'); }
+
+  const rate=annuitaet(wunsch,zins,lfz);
+  renderHHR('hhrTable2', h, rate, maxGreenSumme(h,zins,lfz));
+
+  const fb=$('finalBox'), ft=$('finalText'); fb.className='verdict';
+  if(errs.length||!machbar){ fb.classList.add('v-red'); fb.querySelector('.icon').textContent='✕'; ft.textContent='Finale Prüfung: Ablehnungsgrund vorhanden.'; }
+  else if(statusRed){ fb.classList.add('v-red'); fb.querySelector('.icon').textContent='✕'; ft.textContent='Außerhalb Green-Rahmen (> 75.000 €) – kein Green Energie Darlehen.'; }
+  else if(warns.length){ fb.classList.add('v-amber'); fb.querySelector('.icon').textContent='!'; ft.textContent='Finanzierung möglich – bitte Hinweise/Unterlagen beachten.'; }
+  else { fb.classList.add('v-green'); fb.querySelector('.icon').textContent='✓'; ft.textContent='Alle Kriterien erfüllt – bereit zur Antragsaufnahme.'; }
+
+  const ul=$('finalMsgs'); ul.innerHTML='';
+  errs.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="err">✕ '+m+'</li>'));
+  warns.forEach(m=>ul.insertAdjacentHTML('beforeend','<li class="warn">! '+m+'</li>'));
+  window._finalErrs=errs.concat(statusRed?['Außerhalb Green-Rahmen']:[]); window._finalWarns=warns;
+}
+
+/* ====== Unterlagen ====== */
+function prepStep3(){
+  const zweiter=val('antragTyp')==='2';
+  const isAlt=activeProduct==='alt', isBkm=activeProduct==='bkm', isTurbo=activeProduct==='turbo';
+  // Produktabhängige Dokumentenliste umschalten
+  $('docsGreen').classList.toggle('hidden', isAlt||isBkm||isTurbo);
+  $('docsAlt').classList.toggle('hidden', !isAlt);
+  $('docsBkm').classList.toggle('hidden', !isBkm);
+  $('docsTurbo').classList.toggle('hidden', !isTurbo);
+  $('docHead').textContent = isTurbo ? '🔶 Unterlagen für das Wohndarlehen Turbo' : (isBkm ? '💜 Unterlagen für das Blanko-Darlehen (BKM)' : (isAlt ? '💙 Unterlagen für das Modernisierungs-Privatdarlehen' : '☀️ Unterlagen für das Green Energie Darlehen'));
+  $('docHead').style.color = isTurbo ? 'var(--turboink)' : (isBkm ? 'var(--bkmink)' : (isAlt ? 'var(--altink)' : 'var(--brandink)'));
+
+  // Turbo-spezifische bedingte Zeilen
+  const objVermT=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+  const rentnerT=val('statusKN1')==='rentner'||(zweiter&&val('statusKN2')==='rentner');
+  const nichtEUT=natGroup(val('p1_nat'))==='drittstaat'||(zweiter&&natGroup(val('p2_nat'))==='drittstaat');
+  $('turbo_einkommen_hint').textContent = rentnerT
+    ? 'Rentner: aktueller Rentenbescheid. Bei Mieteinnahmen: Nachweis der letzten 3 Mieteingänge.'
+    : '3 aktuelle Gehaltsnachweise der letzten 3 Monate / Änderungsmitteilung (Beamte). Bei Mieteinnahmen: Nachweis der letzten 3 Mieteingänge.';
+  $('row_turbo_miete').classList.toggle('hidden', !(objVermT && n('mietkalt')>0));
+  $('row_turbo_aufenthalt').classList.toggle('hidden', !nichtEUT);
+
+  // Green-spezifische bedingte Zeilen
+  $('row_ausweis2').classList.toggle('hidden', !zweiter);
+  $('row_lohn2').classList.toggle('hidden', !zweiter);
+  $('row_rente2').classList.toggle('hidden', !zweiter);
+  const nebenAktiv=(n('nebenKN1')>0)||(zweiter&&n('nebenKN2')>0)||n('e_zusatzrente')>0||n('e_ehegatten')>0||n('e_sonstige')>0;
+  $('row_neben').classList.toggle('hidden', !nebenAktiv);
+  const objVerm=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+  $('grundbuchHint').textContent = objVerm ? 'Bei vermietetem Eigentum max. 6 Monate alt.' : 'Bei selbstgenutztem Eigentum max. 5 Jahre alt.';
+
+  // Alt-spezifische bedingte Zeilen
+  const renteRelevant = altRenteRelevant();
+  $('row_alt_eigenmiete').classList.toggle('hidden', val('wohnart')!=='miete');
+  $('row_alt_mieter').classList.toggle('hidden', !objVerm);
+  $('row_alt_rente').classList.toggle('hidden', !renteRelevant);
+  $('row_alt_rentenvorsorge').classList.toggle('hidden', !renteRelevant);
+
+  // BKM-spezifische bedingte Zeilen
+  const selbst=val('statusKN1')==='selbst'||(zweiter&&val('statusKN2')==='selbst');
+  const rentner=val('statusKN1')==='rentner'||(zweiter&&val('statusKN2')==='rentner');
+  $('bkm_einkommen_hint').textContent = selbst
+    ? 'Selbständige: Vollständige Bilanzen der letzten 3 Jahre, aktuelle BWA, aktueller Einkommensteuerbescheid (alles unterschrieben) + Nachweis private Krankenversicherung.'
+    : (rentner ? 'Rentner/Pensionär: Aktueller Renten-/Pensionsbescheid und Nachweis eventueller Betriebsrenten.'
+              : 'Arbeitnehmer: Lohn-/Gehaltsabrechnung der letzten 3 Monate + Abrechnung Dezember Vorjahr.');
+  const ab55=n('alterKN1')>=55||(zweiter&&n('alterKN2')>=55);
+  const mietEinnahmen=(objVerm&&n('mietkalt')>0);
+  const hatKredite=verbindlichkeiten().rateSum>0 || n('kreditraten')>0 || n('ob_darlehenRate')>0 || n('qc_immoRate')>0;
+  const nichtEU = natGroup(val('p1_nat'))==='drittstaat' || (zweiter && natGroup(val('p2_nat'))==='drittstaat');
+  const geschieden = val('p1_familie')==='geschieden' || (zweiter && val('p2_familie')==='geschieden');
+  const unterhalt = n('a_unterhaltspflicht')>0 || n('e_kindesunterhalt')>0 || n('e_ehegatten')>0;
+  $('row_bkm_alter').classList.toggle('hidden', !ab55);
+  $('row_bkm_mieteinnahmen').classList.toggle('hidden', !mietEinnahmen);
+  $('row_bkm_kredite').classList.toggle('hidden', !hatKredite);
+  $('row_bkm_aufenthalt').classList.toggle('hidden', !nichtEU);
+  $('row_bkm_scheidung').classList.toggle('hidden', !geschieden);
+  $('row_bkm_unterhalt').classList.toggle('hidden', !unterhalt);
+
+  $('sig2wrap').classList.toggle('hidden', !zweiter);
+  const nm1=[val('p1_vorname'),val('p1_nachname')].filter(Boolean).join(' ');
+  const nm2=[val('p2_vorname'),val('p2_nachname')].filter(Boolean).join(' ');
+  $('sig1label').textContent='Unterschrift 1. Kreditnehmer'+(nm1?' – '+nm1:'')+' (mit Maus oder Finger):';
+  $('sig2label').textContent='Unterschrift 2. Kreditnehmer'+(nm2?' – '+nm2:'')+':';
+  setTimeout(()=>{ if(SIG.sigPad&&SIG.sigPad.resize)SIG.sigPad.resize(); if(zweiter&&SIG.sigPad2&&SIG.sigPad2.resize)SIG.sigPad2.resize(); },80);
+}
+// Renteninformation relevant, wenn Renteneintrittsalter (67) innerhalb der Laufzeit überschritten wird
+function altRenteRelevant(){
+  const zweiter=val('antragTyp')==='2';
+  const lfzJ=(activeProduct==='alt'?n('altLfz'):n('lfz'))/12;
+  const a1=n('alterKN1')+lfzJ, a2=zweiter?n('alterKN2')+lfzJ:0;
+  return a1>=67 || a2>=67 || n('alterKN1')>=60 || (zweiter&&n('alterKN2')>=60);
+}
+function fileCount(inputId, cntId){
+  const f=$(inputId).files, el=$(cntId);
+  if(f && f.length){ el.textContent=f.length+' Datei'+(f.length>1?'en':'')+' ausgewählt'; el.className='cnt ok'; }
+  else { el.textContent='Keine Datei ausgewählt'; el.className='cnt miss'; }
+}
+['lohn1','lohn2','konto','rente1','rente2','grundbuch','kostenvoranschlag','neben','ausweis1','ausweis2',
+ 'alt_ausweis','alt_lohn','alt_dez','alt_steuer','alt_eigenmiete','alt_selbstauskunft','alt_grundbuch','alt_kosten','alt_rente','alt_rentenvorsorge','alt_mieter',
+ 'bkm_einkommen','bkm_steuer','bkm_alter','bkm_mieteinnahmen','bkm_konto','bkm_kredite','bkm_grundbuch','bkm_ausweis','bkm_aufenthalt','bkm_scheidung','bkm_unterhalt',
+ 'turbo_anfrage','turbo_einkommen','turbo_miete','turbo_ausweis','turbo_grundbuch','turbo_mittel','turbo_aufenthalt'].forEach(k=>{
+  const el=$('u_'+k); if(el) el.addEventListener('change',()=>{ fileCount('u_'+k,'c_'+k); updateDocGate(); });
+});
+function requiredDocs(){
+  const zweiter=val('antragTyp')==='2';
+  if(activeProduct==='turbo'){
+    const list=[
+      ['u_turbo_anfrage','Darlehensanfrage aller Antragsteller'],
+      ['u_turbo_einkommen','Einkommensnachweis (3 Monate/Rentenbescheid)'],
+      ['u_turbo_ausweis','Ausweiskopie(n)'],
+      ['u_turbo_grundbuch','Grundbuchdaten/-auszug'],
+      ['u_turbo_mittel','Mittelverwendung > 50 %']
+    ];
+    if((val('objNutzung')==='vermietet'||val('objNutzung')==='beides')&&n('mietkalt')>0) list.push(['u_turbo_miete','Nachweis Mieteinnahmen']);
+    if(natGroup(val('p1_nat'))==='drittstaat'||(zweiter&&natGroup(val('p2_nat'))==='drittstaat')) list.push(['u_turbo_aufenthalt','Aufenthaltstitel']);
+    return list;
+  }
+  if(activeProduct==='bkm'){
+    const list=[
+      ['u_bkm_einkommen','Einkommensnachweis'],
+      ['u_bkm_steuer','Einkommensteuerbescheid 2 Jahre'],
+      ['u_bkm_grundbuch','Eigentumsnachweis (Grundbuch)'],
+      ['u_bkm_ausweis','Personalausweis/Pass aller DN']
+    ];
+    if(n('wunsch')>=10000) list.push(['u_bkm_konto','Kontoauszüge 8 Wochen']);
+    if(n('alterKN1')>=55||(zweiter&&n('alterKN2')>=55)) list.push(['u_bkm_alter','Nachweis Alterseinkünfte (ab 55)']);
+    const objVerm=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+    if(objVerm&&n('mietkalt')>0) list.push(['u_bkm_mieteinnahmen','Nachweis Zins-/Mieteinnahmen']);
+    if(verbindlichkeiten().rateSum>0||n('kreditraten')>0||n('ob_darlehenRate')>0||n('qc_immoRate')>0) list.push(['u_bkm_kredite','Nachweis laufende Kredite']);
+    return list;
+  }
+  if(activeProduct==='alt'){
+    const list=[
+      ['u_alt_ausweis','Personalausweis/Reisepass'],
+      ['u_alt_lohn','Gehaltsabrechnungen 3 Monate'],
+      ['u_alt_dez','Gehaltsabrechnung Dezember Vorjahr'],
+      ['u_alt_steuer','Einkommensteuerbescheide 2 Jahre'],
+      ['u_alt_selbstauskunft','Selbstauskunft inkl. SCHUFA'],
+      ['u_alt_grundbuch','Grundbuchauszug (<6 Monate)'],
+      ['u_alt_kosten','Aufstellung Modernisierungskosten']
+    ];
+    if(val('wohnart')==='miete') list.push(['u_alt_eigenmiete','Nachweis Eigenmiete']);
+    if(altRenteRelevant()) list.push(['u_alt_rente','Renteninformation']);
+    if(val('objNutzung')==='vermietet'||val('objNutzung')==='beides') list.push(['u_alt_mieter','Mieterliste/Mietverträge']);
+    return list;
+  }
+  const nebenAktiv=(n('nebenKN1')>0)||(zweiter&&n('nebenKN2')>0)||n('e_zusatzrente')>0||n('e_ehegatten')>0||n('e_sonstige')>0;
+  const list=[
+    ['u_lohn1','2 Gehaltsnachweise KN1'],
+    ['u_konto','Kontoauszüge letzte 5 Wochen'],
+    ['u_rente1','Renteninformation KN1'],
+    ['u_grundbuch','Grundbuchauszug Objekt'],
+    ['u_kostenvoranschlag','Kostenvoranschlag Maßnahme']
+  ];
+  if(zweiter){ list.push(['u_lohn2','2 Gehaltsnachweise KN2'],['u_rente2','Renteninformation KN2']); }
+  if(nebenAktiv) list.push(['u_neben','Nachweise Nebeneinkommen']);
+  return list;
+}
+function missingDocs(){ return requiredDocs().filter(([inp])=>!($(inp).files && $(inp).files.length>0)).map(d=>d[1]); }
+function updateDocGate(){
+  const miss=missingDocs(); const s=$('docGate');
+  if(miss.length){ s.textContent='Noch nachzureichen (wird im PDF vermerkt): '+miss.join(', '); s.style.color='var(--accentink)'; }
+  else { s.textContent='Alle erforderlichen Unterlagen vollständig.'; s.style.color='var(--green)'; }
+  return miss.length;
+}
+
+/* ====== Unterschrift ====== */
+const SIG={};
+function initSigPad(id, clearId){
+  const c=$(id); if(!c) return; const ctx=c.getContext('2d');
+  const state={drawn:false, resize:null}; SIG[id]=state;
+  function resize(){ const r=c.getBoundingClientRect(); if(r.width){ const ratio=window.devicePixelRatio||1; c.width=r.width*ratio; c.height=150*ratio; ctx.setTransform(1,0,0,1,0,0); ctx.scale(ratio,ratio); ctx.lineWidth=2; ctx.lineCap='round'; ctx.strokeStyle='#0b5a30'; state.drawn=false; } }
+  state.resize=resize; setTimeout(resize,60);
+  let drawing=false, lx=0, ly=0;
+  function pos(e){ const r=c.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
+  function start(e){ drawing=true; const p=pos(e); lx=p.x; ly=p.y; e.preventDefault(); }
+  function move(e){ if(!drawing)return; const p=pos(e); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.stroke(); lx=p.x; ly=p.y; state.drawn=true; e.preventDefault(); }
+  function end(){ drawing=false; }
+  c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',end);
+  $(clearId).addEventListener('click',()=>{ ctx.clearRect(0,0,c.width,c.height); state.drawn=false; });
+}
+initSigPad('sigPad','sigClear');
+initSigPad('sigPad2','sigClear2');
+
+/* ====== Speichern / Laden ====== */
+function collectData(){
+  const data={};
+  document.querySelectorAll('#step1 input, #step1 select, #step2 input, #step2 select, #step3 input, #step3 select').forEach(el=>{
+    if(!el.id || el.type==='file') return;
+    data[el.id] = (el.type==='checkbox') ? el.checked : el.value;
+  });
+  return data;
+}
+function saveData(){
+  const data=collectData();
+  const nn=((val('p1_nachname')||'')+'_'+(val('p1_vorname')||'')).replace(/[^\wäöüÄÖÜß\- ]+/g,'').trim().replace(/\s+/g,'_').replace(/^_+|_+$/g,'')||'Antrag';
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download='GreenEnergie_'+nn+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function loadData(file){
+  const st=$('loadStatus'); const r=new FileReader();
+  r.onload=()=>{ try{
+    const data=JSON.parse(r.result);
+    Object.keys(data).forEach(id=>{ const el=$(id); if(!el||el.type==='file') return;
+      if(el.type==='checkbox') el.checked=!!data[id]; else el.value=data[id]; });
+    try{ VB=JSON.parse((data.vb_data)||'[]')||[]; }catch(e){ VB=[]; }
+    renderVB();
+    fillStep2FromQC(); calcQuick(); calcFinal(); updateDocGate();
+    const name=[val('p1_vorname'),val('p1_nachname')].filter(Boolean).join(' ');
+    st.textContent='Angaben geladen'+(name?(' – '+name):'')+'. Dokumente bitte erneut hochladen.'; st.style.color='var(--green)';
+  }catch(e){ st.textContent='Datei konnte nicht gelesen werden.'; st.style.color='var(--red)'; } };
+  r.readAsText(file);
+}
+$('loadFile').addEventListener('change',e=>{ if(e.target.files&&e.target.files[0]) loadData(e.target.files[0]); });
+$('saveBtn').addEventListener('click',saveData);
+
+/* ====== PDF ====== */
+function san(s){ return String(s==null?'':s).replace(/€/g,'EUR').replace(/[–—]/g,'-').replace(/×/g,'x').replace(/[„“”]/g,'"').replace(/→/g,'->').replace(/[•·]/g,'-').replace(/&nbsp;/g,' '); }
+function eP(x){ return num2(x)+' EUR'; }
+
+async function generatePdfCore(){
+  const status=$('pdfStatus');
+  if(!window.PDFLib){ status.textContent='PDF-Bibliothek nicht geladen (Internetverbindung nötig).'; status.style.color='var(--red)'; return null; }
+  status.style.color='var(--brandink)'; status.textContent='PDF wird erstellt…';
+  calcFinal();
+  const isAlt = activeProduct==='alt';
+  const isBkm = activeProduct==='bkm';
+  const isTurbo = activeProduct==='turbo';
+  const produktName = isTurbo ? 'Wohndarlehen Turbo' : (isBkm ? 'Blanko-Darlehen (BKM)' : (isAlt ? 'Modernisierungs-Privatdarlehen' : 'Green Energie Darlehen'));
+  const h=lastHHR;
+  const zins = isTurbo ? n('turboZins') : (isBkm ? n('bkmZins') : (isAlt ? n('altZins') : n('zins')));
+  const lfz  = isTurbo ? (lastTurbo.lfz||TURBO_LFZ_C15) : (isBkm ? BKM_LFZ : (isAlt ? n('altLfz')  : n('lfz')));
+  const wunsch=n('wunsch');
+  const rate = isTurbo ? (lastTurbo.rate||annuitaet(wunsch,zins,lfz)) : (isBkm ? (lastBkm.rate||annuitaet(wunsch,zins,lfz)) : annuitaet(wunsch,zins,lfz));
+  const gesamt=rate*lfz;
+  const maxFin = isTurbo ? (lastTurbo.maxTurbo||0) : (isBkm ? (lastBkm.maxBkm||0) : (isAlt ? (lastAlt.maxAlt||0) : maxGreenSumme(h,zins,lfz)));
+  const ueberschussP = isTurbo ? (lastTurbo.ueberschussT||h.ueberschuss) : (isAlt ? (lastAlt.ueberschussAlt||h.ueberschuss) : h.ueberschuss);
+  const wohnkostenP  = isTurbo ? (lastTurbo.wohnT||h.wohnkosten) : (isAlt ? (lastAlt.wohnAlt||h.wohnkosten) : h.wohnkosten);
+  const {PDFDocument, StandardFonts, rgb}=PDFLib;
+  const pdf=await PDFDocument.create();
+  const font=await pdf.embedFont(StandardFonts.Helvetica);
+  const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const white=rgb(1,1,1), brand=rgb(0.08,0.61,0.34), brandLt=rgb(0.80,0.93,0.85), brandSoft=rgb(0.91,0.97,0.93);
+  const dark=rgb(0.07,0.15,0.10), grey=rgb(0.36,0.44,0.39), lineC=rgb(0.86,0.92,0.88), zebra=rgb(0.965,0.982,0.972);
+  const A4=[595.28,841.89]; const PW=A4[0], PH=A4[1]; const M=50, RX=545;
+  let page, y;
+  function rightAt(t,xr,yy,sz,f,c){ const w=f.widthOfTextAtSize(t,sz); page.drawText(t,{x:xr-w,y:yy,size:sz,font:f,color:c}); }
+  function np(){ page=pdf.addPage(A4); y=PH-56; }
+  function need(hh){ if(y-hh<58) np(); }
+  function H(t){ y-=10; need(30); page.drawText(san(t),{x:M,y,size:11,font:bold,color:brand}); y-=7;
+    page.drawLine({start:{x:M,y},end:{x:RX,y},thickness:1,color:brandLt}); y-=16; }
+  function KV(k,v){ need(15); page.drawText(san(k),{x:M,y,size:9.5,font,color:grey}); rightAt(san(v),RX,y,9.5,bold,dark); y-=14.5; }
+  function T(t,c,sz){ (san(t)).split('\n').forEach(l=>{ need(13); page.drawText(l,{x:M,y,size:sz||9,font,color:c||dark}); y-=(sz||9)+4.5; }); }
+  function TP(t,c,sz){ sz=sz||8.5; const maxW=RX-M; const words=san(t).split(' '); let line='';
+    words.forEach(w=>{ const test=line?line+' '+w:w; if(font.widthOfTextAtSize(test,sz)>maxW){ need(13); page.drawText(line,{x:M,y,size:sz,font,color:c||dark}); y-=sz+4.2; line=w; } else line=test; });
+    if(line){ need(13); page.drawText(line,{x:M,y,size:sz,font,color:c||dark}); y-=sz+4.2; } }
+  function gap(hh){ y-=(hh||6); }
+
+  page=pdf.addPage(A4);
+  page.drawRectangle({x:0,y:PH-66,width:PW,height:66,color:brand});
+  page.drawRectangle({x:0,y:PH-70,width:PW,height:4,color:rgb(0.96,0.79,0.28)});
+  page.drawText('Bankshop',{x:M,y:PH-30,size:19,font:bold,color:white});
+  const bw=bold.widthOfTextAtSize('Bankshop',19);
+  page.drawText('- Vermittlung von Bankdienstleistungen',{x:M+bw+10,y:PH-30,size:11,font,color:brandLt});
+  page.drawText(san(produktName+' - Modernisierungsantrag'),{x:M,y:PH-48,size:10,font:bold,color:rgb(0.98,0.90,0.60)});
+  const now=new Date();
+  rightAt('Erstellt am '+now.toLocaleDateString('de-DE')+' '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),RX,PH-30,8.5,font,brandLt);
+  y=PH-90;
+
+  H('Gewuenschte Finanzierung & Berechnung');
+  KV('Produkt', produktName);
+  KV('Wunschsumme', eP(wunsch)+((activeProduct==='green' && wunsch>GREEN_MAX)?'  (ausserhalb Green-Rahmen!)':''));
+  KV('Laufzeit', isBkm?'157 Monate (13 J 1 M)':(lfz+' Monate ('+(lfz/12).toFixed(0)+' J.)'));
+  KV('Sollzins p.a.', num2(zins)+' %');
+  if(isBkm) KV('Phasen', 'Phase I 48 Mon. + Phase II 109 Mon. (konstante Rate)');
+  else if(isTurbo) KV('Produktvariante', (lastTurbo.variante||'Turbo Constant 15')+' - ohne Grundbuchsicherung');
+  else if(isAlt) KV('Zinsbindung', '10 Jahre');
+  else KV('Effektiver Jahreszins p.a.', num2(zins+EFF_SPREAD)+' %');
+  KV('Monatsrate'+(isBkm?' (konstant)':''), eP(rate));
+  KV('Gesamtbetrag', eP(gesamt));
+  KV('Max. moegliche Summe', eP(maxFin));
+  const erg = (window._finalErrs&&window._finalErrs.length)?'Ablehnungsgrund vorhanden':(window._finalWarns&&window._finalWarns.length?'Moeglich - mit Hinweisen':'Alle Kriterien erfuellt');
+  KV('Ergebnis finale Pruefung', erg);
+  gap(6);
+
+  if(isBkm){
+    const b=lastBkm;
+    H('Haushaltsrechnung (Mindestbehalt-Modell)');
+    KV('Nachgewiesene Nettoeinkuenfte', eP(b.netto));
+    KV('Mindestbehalt Lebenshaltung', '- '+eP(b.behalt)+'  ('+(b.verheiratet?'verheiratet 1.350':'alleinstehend 1.100')+' + 250/Kind)');
+    KV('Miete + Kredite + Leasing', '- '+eP(b.belastungen));
+    KV('  50%-Grenze (max.)', eP(b.grenze50)+(b.regel50ok?'  ok':'  UEBERSCHRITTEN'));
+    KV('Verfuegbar fuer neue Rate', eP(b.verfRate));
+    KV('BKM-Monatsrate', '- '+eP(rate));
+    KV('Verbleib nach Rate', eP(b.verfRate-rate));
+    gap(6);
+  } else {
+    H('Haushaltsrechnung (monatlich)');
+    KV('Einnahmen gesamt', eP(h.einnahmen));
+    KV('  Netto-Einkommen', eP(h.netto));
+    if(h.neben>0) KV('  Nebeneinkommen (100 %)', eP(h.neben));
+    if(h.mietErtrag>0) KV('  Mieteinnahmen (75 % Ansatz)', eP(h.mietErtrag));
+    if(h.kindergeld>0) KV('  Kindergeld', eP(h.kindergeld));
+    const zusatz=h.zusatzrente+h.ehegatten+h.kindesunterhalt+h.elterngeld+h.sonstEin;
+    if(zusatz>0) KV('  Weitere Einnahmen', eP(zusatz));
+    const ausgabenP = (isAlt||isTurbo) ? (h.ausgaben - h.wohnkosten + wohnkostenP) : h.ausgaben;
+    KV('Ausgaben gesamt', '- '+eP(ausgabenP));
+    KV('  Lebenshaltung (40 %)', eP(h.lebenshaltung));
+    KV('  Wohnkosten'+((isAlt||isTurbo)?' (Eigenmiete voll)':''), eP(wohnkostenP));
+    if(h.kreditRaten>0) KV('  Kreditraten', eP(h.kreditRaten));
+    const fix=h.unterhaltspflicht+h.pkv+h.lvrv+h.bauspar+h.sonstAus;
+    if(fix>0) KV('  Versicherungen/sonstige', eP(fix));
+    if(h.immoRate>0) KV('  Immobilienrate', eP(h.immoRate));
+    KV('Ueberschuss vor Rate', eP(ueberschussP));
+    KV('Ueberschuss nach neuer Rate (min. '+((isAlt||isTurbo)?'0':'100')+')', eP(ueberschussP-rate));
+    if(activeProduct==='green') KV('20x-Grenze: Ratenkredite + Darlehen', eP(h.bestRest+wunsch)+' / '+eP(VERSCHULDUNG_FAKTOR*h.gesamtNetto));
+    else if(isTurbo) KV('Hinweis', 'Ohne grundbuchliche Sicherstellung; konstante Rate; lange Laufzeit');
+    else KV('Hinweis', 'Keine 20x-Grenze; Immobilienkredite nur in Haushaltsrechnung');
+    gap(6);
+  }
+
+  H('Geplante Modernisierungsmassnahme(n)');
+  const vorh=selectedVorhaben();
+  if(vorh.length){ vorh.forEach(v=>T('- '+v, dark, 9)); } else T('- keine Auswahl', grey, 9);
+  gap(4);
+  KV('Kostenvoranschlag / Gesamtkosten', eP(n('ob_kosten')));
+  KV('Eigenmittel', eP(n('ob_eigenmittel')));
+  KV('Ausfuehrender Betrieb', val('ob_betrieb')||'-');
+  gap(8);
+
+  const zweiter=val('antragTyp')==='2';
+  function person(p){
+    const name=[val(p+'_anrede'),val(p+'_vorname'),val(p+'_nachname')].filter(Boolean).join(' ');
+    KV('Name', name||'-');
+    KV('Geburtsdatum', val(p+'_gebdatum')||'-');
+    KV('Geburtsort / -land', (val(p+'_gebort')||'-')+' / '+(val(p+'_gebland')||'-'));
+    KV('Geburtsname', val(p+'_gebname')||'-');
+    const adr=[val(p+'_strasse'),val(p+'_hausnr')].filter(Boolean).join(' ')+', '+[val(p+'_plz'),val(p+'_ort')].filter(Boolean).join(' ');
+    KV('Anschrift', adr.trim()===','?'-':adr);
+    KV('Wohnhaft seit', val(p+'_wohnseit')||'-');
+    KV('Familienstand', val(p+'_familie')||'-');
+    const cn=val(p+'_nat'); const gm={de:'Inland',eu_plus:'EU/Tuerkei/Balkan',drittstaat:'Drittstaat'};
+    KV('Staatsangehoerigkeit', cn?(cn+' ('+gm[natGroup(cn)]+')'):'-');
+    KV('Steuer-ID', val(p+'_steuerid')||'-');
+    KV('Telefon / E-Mail', (val(p+'_tel')||'-')+' / '+(val(p+'_email')||'-'));
+  }
+  function beruf(p, statusSel){
+    KV('Art der Beschaeftigung', (BERUF[val(statusSel)]||{}).t||'-');
+    KV('Berufsbezeichnung', val(p+'_beruf')||'-');
+    KV('Arbeitgeber', val(p+'_agname')||'-');
+    KV('Branche', val(p+'_branche')||'-');
+    KV('Beschaeftigt seit', val(p+'_seit')||'-');
+    KV('Status', val(p+'_status')==='befristet'?('befristet bis '+(val(p+'_befristet')||'-')):'unbefristet');
+    KV('In Probezeit', chk(p+'_probe')?'ja':'nein');
+    KV('In Kurzarbeit', chk(p+'_kurzarbeit')?'ja':'nein');
+  }
+  H('Kreditnehmer 1'); person('p1'); gap(4); beruf('b1','statusKN1'); gap(4);
+  KV('Netto-Einkommen', eP(n('f1_netto')));
+  gap(8);
+  if(zweiter){ H('Kreditnehmer 2'); person('p2'); gap(4); beruf('b2','statusKN2'); gap(4); KV('Netto-Einkommen', eP(n('f2_netto'))); gap(8); }
+
+  H('Verbindlichkeiten & Bonitaet');
+  const vb=verbindlichkeiten();
+  KV('Verbindlichkeiten Rate/Monat', eP(vb.rateSum));
+  KV('Verbindlichkeiten Restschuld', eP(vb.restSum));
+  KV('Ruecklastschriften', val('ruecklast')==='ja'?'JA':'nein');
+  KV('Inkasso / Pfaendung', val('inkassoPfaendung')==='ja'?'JA':'nein');
+  KV('Restschuldversicherung gewuenscht', chk('rsv')?'ja':'nein');
+  KV('IBAN / BIC', (val('k_iban')||'-')+' / '+(val('k_bic')||'-'));
+  gap(8);
+
+  H('Modernisierungsobjekt / Immobilie');
+  const oadr=[val('ob_strasse'),val('ob_hausnr')].filter(Boolean).join(' ')+', '+[val('ob_plz'),val('ob_ort')].filter(Boolean).join(' ');
+  KV('Objektanschrift', oadr.trim()===','?'-':oadr);
+  KV('Art der Immobilie', val('ob_art')||'-');
+  KV('Wert der Immobilie', eP(n('ob_wert')));
+  KV('Eigentum seit', val('ob_eigentumSeit')||'-');
+  KV('Baujahr / Wohnflaeche', (val('ob_baujahr')||'-')+' / '+(val('ob_flaeche')||'0')+' m2');
+  KV('Nutzung', val('ob_nutzung')||'-');
+  KV('Kalt-Mieteinnahmen', eP(n('ob_mietkalt')));
+  KV('Best. Immobiliendarlehen Rate/Rest', eP(n('ob_darlehenRate'))+' / '+eP(n('ob_darlehenRest')));
+  KV('Grundbuch (AG / Blatt / Flurst.)', (val('ob_amtsgericht')||'-')+' / '+(val('ob_gbblatt')||'-')+' / '+(val('ob_flurstueck')||'-'));
+  gap(8);
+
+  // Darlehensverlauf
+  H('Darlehensverlauf (Monat fuer Monat) - Betraege in EUR');
+  const cMon=M+4, cRate=250, cZins=350, cTilg=445, cRest=RX;
+  function amortHeader(){ need(24); page.drawRectangle({x:M,y:y-4.5,width:RX-M,height:16,color:brandSoft});
+    page.drawText('Monat',{x:cMon,y,size:8.5,font:bold,color:brand});
+    rightAt('Rate',cRate,y,8.5,bold,brand); rightAt('Zins',cZins,y,8.5,bold,brand);
+    rightAt('Tilgung',cTilg,y,8.5,bold,brand); rightAt('Restschuld',cRest,y,8.5,bold,brand); y-=17; }
+  const sched=amortSchedule(wunsch, zins, lfz);
+  amortHeader();
+  sched.forEach((r,idx)=>{ if(y<62){ np(); amortHeader(); }
+    if(idx%2===1) page.drawRectangle({x:M,y:y-3.5,width:RX-M,height:12.5,color:zebra});
+    page.drawText(String(r.m),{x:cMon,y,size:8,font,color:dark});
+    rightAt(num2(r.rate),cRate,y,8,font,dark); rightAt(num2(r.z),cZins,y,8,font,dark);
+    rightAt(num2(r.t),cTilg,y,8,font,dark); rightAt(num2(r.rest),cRest,y,8,font,dark); y-=12.5; });
+  gap(10);
+
+  H('Legitimation');
+  KV('Verfahren', val('legiVerfahren')||'-');
+  KV('Legitimation durchgefuehrt/terminiert', chk('legiOk')?'ja':'offen');
+  gap(6);
+
+  H('SCHUFA-neutrale Konditionsanfrage & Einwilligung');
+  T('Die Anfrage erfolgt ausschliesslich als Konditionsanfrage. Es wird KEIN SCHUFA-Eintrag vorgenommen und der\nSCHUFA-Score wird durch diese Anfrage nicht beeintraechtigt. Eine SCHUFA-relevante Kreditanfrage erfolgt erst\nnach ausdruecklicher, gesonderter Zustimmung im Rahmen eines konkreten Kreditantrags.',dark,9);
+  gap(2);
+  KV('Datenschutzerklaerung bestaetigt', chk('confirmDS')?'ja':'nein');
+  KV('Zweckbindung Modernisierung bestaetigt', chk('confirmZweck')?'ja':'nein');
+  gap(6);
+  const ort=val('sigOrt')||'', dat=val('sigDatum')||now.toLocaleDateString('de-DE');
+  page.drawText(san('Ort, Datum: '+(ort?ort+', ':'')+dat),{x:M,y,size:9,font,color:dark}); y-=12;
+  async function drawSignature(padId, label){
+    need(96);
+    try{ if(SIG[padId] && SIG[padId].drawn){ const c=$(padId); const durl=c.toDataURL('image/png');
+      const b=Uint8Array.from(atob(durl.split(',')[1]), ch=>ch.charCodeAt(0));
+      const img=await pdf.embedPng(b); const sc=Math.min(240/img.width, 60/img.height, 1);
+      page.drawImage(img,{x:M,y:y-62,width:img.width*sc,height:img.height*sc}); } }catch(e){}
+    y-=68; page.drawLine({start:{x:M,y},end:{x:M+240,y},thickness:.7,color:grey}); y-=12;
+    page.drawText(san(label),{x:M,y,size:8.5,font,color:grey}); y-=22;
+  }
+  const nm1=[val('p1_vorname'),val('p1_nachname')].filter(Boolean).join(' ');
+  await drawSignature('sigPad','Unterschrift 1. Kreditnehmer'+(nm1?' - '+nm1:''));
+  if(zweiter){ const nm2=[val('p2_vorname'),val('p2_nachname')].filter(Boolean).join(' ');
+    await drawSignature('sigPad2','Unterschrift 2. Kreditnehmer'+(nm2?' - '+nm2:'')); }
+
+  H('Beigefuegte / nachzureichende Unterlagen');
+  let docs;
+  if(isTurbo){
+    const objVermT2=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+    const nichtEUT2=natGroup(val('p1_nat'))==='drittstaat'||(zweiter&&natGroup(val('p2_nat'))==='drittstaat');
+    docs=[
+      ['Darlehensanfrage aller Antragsteller','u_turbo_anfrage',false],
+      ['Einkommensnachweis (3 Monate/Rentenbescheid)','u_turbo_einkommen',false],
+      ['Ausweiskopie(n) Vorder-/Rueckseite','u_turbo_ausweis',false],
+      ['Grundbuchdaten / Grundbuchauszug','u_turbo_grundbuch',false],
+      ['Mittelverwendung > 50 % (Rechnungen/Auftraege)','u_turbo_mittel',false],
+      (objVermT2&&n('mietkalt')>0)?['Nachweis Mieteinnahmen (3 Eingaenge)','u_turbo_miete',false]:null,
+      nichtEUT2?['Aufenthaltstitel (Nicht-EU)','u_turbo_aufenthalt',false]:null
+    ].filter(Boolean);
+  } else if(isBkm){
+    const objVermB=(val('objNutzung')==='vermietet'||val('objNutzung')==='beides');
+    const ab55B=n('alterKN1')>=55||(zweiter&&n('alterKN2')>=55);
+    const hatKrediteB=verbindlichkeiten().rateSum>0||n('kreditraten')>0||n('ob_darlehenRate')>0||n('qc_immoRate')>0;
+    const nichtEUB=natGroup(val('p1_nat'))==='drittstaat'||(zweiter&&natGroup(val('p2_nat'))==='drittstaat');
+    const geschiedenB=val('p1_familie')==='geschieden'||(zweiter&&val('p2_familie')==='geschieden');
+    const unterhaltB=n('a_unterhaltspflicht')>0||n('e_kindesunterhalt')>0||n('e_ehegatten')>0;
+    docs=[
+      ['Einkommensnachweis','u_bkm_einkommen',false],
+      ['Einkommensteuerbescheid 2 Jahre','u_bkm_steuer',false],
+      ['Eigentumsnachweis (Grundbuchauszug)','u_bkm_grundbuch',false],
+      ['Personalausweis/Pass aller Darlehensnehmer','u_bkm_ausweis',false],
+      (wunsch>=10000)?['Kontoauszuege letzte 8 Wochen','u_bkm_konto',false]:null,
+      ab55B?['Nachweis Alterseinkuenfte (ab 55)','u_bkm_alter',false]:null,
+      (objVermB&&n('mietkalt')>0)?['Nachweis Zins-/Mieteinnahmen','u_bkm_mieteinnahmen',false]:null,
+      hatKrediteB?['Nachweis laufende Kredite','u_bkm_kredite',false]:null,
+      nichtEUB?['Unbefristete Aufenthaltserlaubnis','u_bkm_aufenthalt',false]:null,
+      geschiedenB?['Scheidungsurteil inkl. Folgevereinb.','u_bkm_scheidung',false]:null,
+      unterhaltB?['Unterhaltstitel inkl. Kontoauszuege','u_bkm_unterhalt',false]:null
+    ].filter(Boolean);
+  } else if(isAlt){
+    docs=[
+      ['Personalausweis/Reisepass (alle KN)','u_alt_ausweis',false],
+      ['Gehaltsabrechnungen 3 Monate','u_alt_lohn',false],
+      ['Gehaltsabrechnung Dezember Vorjahr','u_alt_dez',false],
+      ['Einkommensteuerbescheide 2 Jahre','u_alt_steuer',false],
+      ['Selbstauskunft inkl. SCHUFA-Einverstaendnis','u_alt_selbstauskunft',false],
+      ['Grundbuchauszug (<6 Monate)','u_alt_grundbuch',false],
+      ['Aufstellung Modernisierungskosten','u_alt_kosten',false],
+      (val('wohnart')==='miete')?['Nachweis Eigenmiete (Kontoumsatz)','u_alt_eigenmiete',false]:null,
+      altRenteRelevant()?['Renteninformation','u_alt_rente',false]:null,
+      altRenteRelevant()?['Private Rentenvorsorge (Police)','u_alt_rentenvorsorge',true]:null,
+      (val('objNutzung')==='vermietet'||val('objNutzung')==='beides')?['Mieterliste/Mietvertraege','u_alt_mieter',false]:null
+    ].filter(Boolean);
+  } else {
+    docs=[
+      ['Gehaltsnachweise (2 Monate) KN1','u_lohn1',false],
+      zweiter?['Gehaltsnachweise (2 Monate) KN2','u_lohn2',false]:null,
+      ['Kontoauszuege letzte 5 Wochen','u_konto',false],
+      ['Renteninformation KN1','u_rente1',false],
+      zweiter?['Renteninformation KN2','u_rente2',false]:null,
+      ['Grundbuchauszug Objekt','u_grundbuch',false],
+      ['Kostenvoranschlag Massnahme','u_kostenvoranschlag',false],
+      (!$('row_neben').classList.contains('hidden'))?['Nachweise Nebeneinkommen','u_neben',false]:null,
+      ['Personalausweis/Reisepass KN1 (optional)','u_ausweis1',true],
+      zweiter?['Personalausweis/Reisepass KN2 (optional)','u_ausweis2',true]:null
+    ].filter(Boolean);
+  }
+  docs.forEach(([lbl,id,opt])=>{ const el=$(id); const f=el?el.files:null; KV(lbl, (f&&f.length)?(f.length+' Datei(en) beigefuegt'):(opt?'nicht beigefuegt':'NOCH NACHZUREICHEN')); });
+  gap(8);
+
+  H('Anbieter & Rechtliches');
+  T('Bankshop - Vermittlung von Bankdienstleistungen (CEB Bankshop AG)\nStallbaumstrasse 11, 04155 Leipzig - Tel. 0341-590840 - info@bankshop.de\nImpressum: https://www.bankshop.de/impressum.html\nDatenschutzerklaerung: https://www.bankshop.de/datenschutz.html',grey,8.5);
+  gap(5);
+  TP('Rechtlicher Hinweis (§ 34c GewO): Die CEB Bankshop AG tritt ausschließlich als Vermittler auf und vergibt selbst keine Kredite bzw. Darlehen. Die Kreditentscheidung sowie der Abschluss des Darlehensvertrags erfolgen ausschließlich durch das jeweilige Kreditinstitut. Ein Rechtsanspruch auf Vermittlung oder Gewährung eines Kredits besteht nicht. Das '+produktName+' ist zweckgebunden für die angegebene Modernisierungsmaßnahme. '+(isTurbo?'Baufinanzierung für wohnungswirtschaftliche Verwendung (kein Neubau/Kauf/Umfinanzierung) ohne grundbuchliche Sicherstellung; konstante Raten. Voraussetzung: eingetragener Eigentümer einer Wohnimmobilie in Deutschland, keine Selbständigen, Beantragung vor dem 60. Lebensjahr, Beschäftigung mind. 6 Monate. Mehr als 50 % der Mittelverwendung sind vor Auszahlung nachzuweisen.':(isBkm?'Sofortdarlehen ohne Grundschuld (gegen Abtretung von Lohn-/Gehaltsansprüchen); Verwendung für Renovierung/Modernisierung bzw. Ablösung wohnwirtschaftlicher Darlehen, keine Finanzierungsspitzen. Alle Blankodarlehen einer Person dürfen 50.000 € nicht übersteigen; Eheleute zählen als eine Person. Konstante Rate über 13 J 1 M (Phase I 48 Mon., Phase II Bauspardarlehen 109 Mon.). Legitimation per PostIdent oder IDnow.':(isAlt?'Legitimation per PostIdent oder IDnow; bundesweit verfügbar (Sondervereinbarung, keine PLZ-Begrenzung).':'Sondertilgungen von 1 % der Restvaluta p.a. (0,5 % bei Restlaufzeit unter 1 Jahr) sind möglich.'))), dark, 8.5);
+
+  async function appendFile(file){
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const t=(file.type||'').toLowerCase();
+      if(t.includes('pdf')){ const src=await PDFDocument.load(bytes,{ignoreEncryption:true});
+        const cp=await pdf.copyPages(src, src.getPageIndices()); cp.forEach(p=>pdf.addPage(p));
+      } else if(t.includes('png')||t.includes('jpg')||t.includes('jpeg')){
+        const img=t.includes('png')?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
+        const pg=pdf.addPage(A4); const s=Math.min(495/img.width,730/img.height,1);
+        pg.drawText(san(file.name),{x:M,y:805,size:9,font,color:grey});
+        pg.drawImage(img,{x:M,y:770-img.height*s,width:img.width*s,height:img.height*s});
+      } else { const pg=pdf.addPage(A4); pg.drawText(san('Nicht einbettbares Format: '+file.name),{x:M,y:780,size:10,font,color:dark}); }
+    }catch(e){ const pg=pdf.addPage(A4); pg.drawText(san('Datei konnte nicht eingebettet werden: '+file.name),{x:M,y:780,size:10,font,color:dark}); }
+  }
+
+  const sumPages=pdf.getPageCount(); const allPages=pdf.getPages();
+  for(let i=0;i<sumPages;i++){ const p=allPages[i];
+    p.drawLine({start:{x:M,y:40},end:{x:RX,y:40},thickness:.5,color:lineC});
+    p.drawText(san('Bankshop - '+produktName),{x:M,y:29,size:8,font,color:grey});
+    const pn='Seite '+(i+1)+' / '+sumPages; const w=font.widthOfTextAtSize(pn,8);
+    p.drawText(pn,{x:RX-w,y:29,size:8,font,color:grey}); }
+
+  for(const [,id] of docs){ for(const f of $(id).files){ await appendFile(f); } }
+
+  const bytesOut=await pdf.save();
+  return {bytes:bytesOut, missN:missingDocs().length};
+}
+function pdfFilename(){ const nn=(val('p1_nachname')||'Antrag').replace(/[^\wäöüÄÖÜß]/g,''); const pre=activeProduct==='turbo'?'WohndarlehenTurbo_Antrag_':(activeProduct==='bkm'?'BlankoBKM_Antrag_':(activeProduct==='alt'?'Modernisierung_Antrag_':'GreenEnergie_Antrag_')); return pre+nn+'.pdf'; }
+
+async function buildPDF(){
+  const res=await generatePdfCore(); if(!res) return;
+  const blob=new Blob([res.bytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=pdfFilename(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const st=$('pdfStatus'); st.style.color=res.missN?'var(--accentink)':'var(--green)';
+  st.textContent='PDF erstellt und heruntergeladen'+(res.missN?(' – '+res.missN+' Unterlage(n) noch nachzureichen (im PDF vermerkt).'):' – vollständig.');
+}
+async function printPDF(){
+  const res=await generatePdfCore(); if(!res) return;
+  const blob=new Blob([res.bytes],{type:'application/pdf'}); const url=URL.createObjectURL(blob);
+  const w=window.open(url,'_blank'); const st=$('pdfStatus');
+  if(w){ st.style.color='var(--green)'; st.textContent='PDF in neuem Tab geöffnet – dort mit Strg/Cmd + P drucken.';
+    try{ w.addEventListener('load',()=>{ setTimeout(()=>{ try{w.focus(); w.print();}catch(e){} },400); }); }catch(e){} }
+  else { st.style.color='var(--accentink)'; st.textContent='Pop-up blockiert – bitte Pop-ups erlauben und erneut „Drucken" klicken.'; }
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function emailPDF(){
+  const res=await generatePdfCore(); if(!res) return;
+  const st=$('pdfStatus'); const fname=pdfFilename();
+  const file=new File([res.bytes], fname, {type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:'Green Energie Darlehen – Antrag', text:'Anbei der Antrag als PDF.'});
+      st.style.color='var(--green)'; st.textContent='PDF zum Versand geöffnet (als Anhang).'; return;
+    }catch(e){ if(e && e.name==='AbortError'){ st.textContent=''; return; } }
+  }
+  const blob=new Blob([res.bytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const betreff=encodeURIComponent('Green Energie Darlehen – Antrag '+(val('p1_vorname')||'')+' '+(val('p1_nachname')||''));
+  const body=encodeURIComponent('Anbei der Antrag zum Green Energie Darlehen als PDF (bitte die soeben heruntergeladene Datei anhängen).');
+  window.location.href='mailto:?subject='+betreff+'&body='+body;
+  st.style.color='var(--muted)'; st.textContent='Kein direktes Anhängen möglich – PDF wurde heruntergeladen, bitte im E-Mail-Entwurf anhängen.';
+}
+
+/* ====== Events ====== */
+$('antragTyp').addEventListener('change',()=>calcQuick());
+// Bedingte Felder sicher schalten (auch falls 'input' bei <select> nicht feuert)
+$('wohnart').addEventListener('change',()=>{ $('mieteWrap').classList.toggle('hidden', $('wohnart').value!=='miete'); calcQuick(); });
+$('objNutzung').addEventListener('change',()=>{ $('mietkaltWrap').classList.toggle('hidden', !['vermietet','beides'].includes($('objNutzung').value)); calcQuick(); });
+$('toStep2').addEventListener('click',()=>{ if(!(greenQC || activeProduct==='alt'))return; fillStep2FromQC(); showStep(2); calcFinal(); });
+// Zurück zum Green Energie Darlehen: Wunschsumme in den Green-Rahmen bringen
+$('backToGreen').addEventListener('click',()=>{
+  const h=gatherHHR(); const gm=maxGreenSumme(h, n('zins'), n('lfz'));
+  const ziel=Math.min(GREEN_MAX, Math.max(GREEN_MIN, Math.floor(gm/500)*500));
+  $('wunsch').value=ziel;
+  calcQuick();
+  if(activeProduct!=='green'){ // Green trotz Anpassung nicht möglich (z. B. Beschäftigungsart)
+    const st=$(activeProduct==='bkm'?'bkmReason':'altReason');
+    if(st) st.innerHTML='<b>Hinweis:</b> Das Green Energie Darlehen ist mit diesen Angaben nicht möglich – daher bleibt das Ausweichprodukt aktiv. '+st.innerHTML;
+  }
+  try{window.scrollTo(0,0);}catch(e){}
+});
+$('backStep1').addEventListener('click',()=>showStep(1));
+$('toStep3').addEventListener('click',()=>{
+  if(validateRequired()>0){ const m=$('step2Missing'); m.textContent='Bitte die Telefonnummer angeben – wir benötigen sie zwingend.'; m.style.color='var(--red)';
+    const first=document.querySelector('#step2 .invalid'); if(first) first.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  $('step2Missing').textContent=''; prepStep3(); showStep(3); updateDocGate(); if(!val('sigDatum')) $('sigDatum').value=new Date().toLocaleDateString('de-DE');
+});
+$('backStep2').addEventListener('click',()=>showStep(2));
+$('genPdf').addEventListener('click',()=>buildPDF());
+$('printBtn').addEventListener('click',()=>printPDF());
+$('mailBtn').addEventListener('click',()=>emailPDF());
+$('adjustBtn').addEventListener('click',()=>{
+  const h=gatherHHR(); const zielMax=Math.min(GREEN_MAX, maxGreenSumme(h, n('zins'), n('lfz')));
+  $('wunsch').value=Math.min(GREEN_MAX,Math.max(GREEN_MIN,Math.floor(zielMax/500)*500));
+  calcQuick();
+});
+
+// Dynamische Verbindlichkeiten
+$('vbAdd').addEventListener('click',()=>{ VB.push({typ:'Ratenkredit',rate:0,rest:0}); renderVB(); syncVB(); });
+$('vbList').addEventListener('input',e=>{ const t=e.target; if(t.dataset && t.dataset.i!==undefined){ VB[+t.dataset.i][t.dataset.k]=(t.dataset.k==='typ')?t.value:(+t.value||0); syncVB(); } });
+$('vbList').addEventListener('change',e=>{ const t=e.target; if(t.dataset && t.dataset.i!==undefined && t.dataset.k==='typ'){ VB[+t.dataset.i].typ=t.value; syncVB(); } });
+$('vbList').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-del]'); if(b){ VB.splice(+b.dataset.del,1); renderVB(); syncVB(); } });
+
+document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',calcQuick));
+document.querySelectorAll('#step2 input, #step2 select').forEach(el=>el.addEventListener('input',()=>{ el.classList.remove('invalid'); calcFinal(); }));
+
+/* ===================== Adminbereich ===================== */
+const ADMIN_FIELDS = {
+  green: {cls:'g', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',1],['lfzMax','Laufzeit max (Mon.)',1],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['minMiete','Mindestmiete €',10],['verschFaktor','Verschuldung ×Netto',1],['alterMax','Höchstalter',1],['endalterMax','Endalter max',1]], emp:false,
+    crit:'<b>Green:</b> nur energetische Maßnahmen. Haushaltsrechnung mit 40 % Lebenshaltung, HHR-Überschuss ≥ Wert, 20×-Grenze (nur Ratenkredite). Mindesthaltedauer 1 Jahr. Beschäftigung: Arbeiter, Angestellte, Beamte, Rentner (Azubi nur 2. KN). <b>Unterlagen:</b> 2 Gehaltsnachweise, Kontoauszüge 5 Wochen, Renteninfo, Grundbuch, Kostenvoranschlag.'},
+  alt: {cls:'a', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',6],['lfzMax','Laufzeit max (Mon.)',6],['hhrMin','HHR-Überschuss min €',10]], emp:true,
+    crit:'<b>Modernisierung (Volksbank):</b> Selbständige nach Prüfung. 40 % Lebenshaltung, Eigenmiete voll, HHR-Überschuss ≥ Wert, keine 20×-Grenze. Bundesweit. <b>Unterlagen:</b> Steuerbescheide 2 J., Selbstauskunft + SCHUFA, Grundbuch &lt; 6 Mon., Eigenmiete-Nachweis, Kostenaufstellung.'},
+  bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['hhrMin','HHR-Überschuss min €',10]], emp:true,
+    crit:'<b>Blanko BKM („Niederlande"):</b> Favorit für Selbständige (≥ 24 Mon. im Bestand). Mindestbehalt-Modell + 50 %-Belastungsregel. Energetischer Zinsabschlag automatisch. Konstante Rate 13 J 1 M. <b>Unterlagen:</b> Bilanzen/BWA (Selbst.), Steuerbescheide, Kontoauszüge 8 Wochen ab 10k, Grundbuch, Ausweise.'},
+  turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzC10','Constant 10 (Mon.)',1],['lfzC15','Constant 15 (Mon.)',1],['hhrMin','HHR-Überschuss min €',10],['alterMax','Höchstalter',1]], emp:true,
+    crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
+};
+function renderAdmin(){
+  const body=$('adminBody'); if(!body) return; let html='';
+  ['green','alt','bkm','turbo'].forEach(prod=>{
+    const spec=ADMIN_FIELDS[prod], c=CFG[prod];
+    html+='<div class="admincol '+spec.cls+'"><h3>'+c.name+'</h3>';
+    spec.keys.forEach(([k,lbl,step])=>{ html+='<div class="af"><label>'+lbl+'</label><input type="number" step="'+step+'" data-prod="'+prod+'" data-key="'+k+'" value="'+(c[k]!=null?c[k]:'')+'"></div>'; });
+    if(spec.emp){
+      html+='<div class="ahead">Zulässige Beschäftigung</div><div class="emp">';
+      EMPLOY_OPTS.forEach(([v,t])=>{ const ch=(c.allowed||[]).includes(v)?' checked':''; html+='<label><input type="checkbox" data-prod="'+prod+'" data-emp="'+v+'"'+ch+'>'+t+'</label>'; });
+      html+='</div>';
+    }
+    html+='<div class="ahead">Kriterien &amp; Unterlagen</div><div class="crit">'+spec.crit+'</div>';
+    html+='</div>';
+  });
+  body.innerHTML=html;
+}
+function readAdminForm(){
+  document.querySelectorAll('#adminBody input[data-key]').forEach(el=>{ const p=el.dataset.prod,k=el.dataset.key; CFG[p][k]=(+el.value); });
+  ['alt','bkm','turbo'].forEach(prod=>{ const arr=[]; document.querySelectorAll('#adminBody input[data-emp][data-prod="'+prod+'"]').forEach(el=>{ if(el.checked) arr.push(el.dataset.emp); }); CFG[prod].allowed=arr; });
+}
+$('adminCog').addEventListener('click',()=>{ renderAdmin(); $('adminOverlay').classList.remove('hidden'); });
+$('adminClose').addEventListener('click',()=>$('adminOverlay').classList.add('hidden'));
+$('adminOverlay').addEventListener('click',e=>{ if(e.target===$('adminOverlay')) $('adminOverlay').classList.add('hidden'); });
+$('adminApply').addEventListener('click',()=>{ readAdminForm(); applyCfg(); saveCfg(); calcQuick(); calcFinal(); const m=$('adminMsg'); m.textContent='✓ Übernommen und gespeichert.'; m.style.color='var(--green)'; setTimeout(()=>{m.textContent='';},2500); });
+$('adminReset').addEventListener('click',()=>{ CFG=JSON.parse(JSON.stringify(DEFAULT_CFG)); applyCfg(); saveCfg(); renderAdmin(); calcQuick(); const m=$('adminMsg'); m.textContent='Auf Standard zurückgesetzt.'; m.style.color='var(--accentink)'; setTimeout(()=>{m.textContent='';},2500); });
+
+// Init
+$('immoWrap').style.display='block';
+loadCfg();
+applyCfg();
+renderVB();
+updateStep2Visibility();
+calcQuick();
+</script>
+</body>
+</html>
