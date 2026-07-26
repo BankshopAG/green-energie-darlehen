@@ -214,6 +214,12 @@
   .adminbox h2{margin:0 0 2px;font-size:17px;color:#17233a;}
   .adminbox .asub{color:var(--muted);font-size:12.5px;margin:0 0 14px;}
   .admincols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  #adminEnergie{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb;}
+  #adminEnergie h3{margin:0 0 8px;font-size:13px;color:#17233a;}
+  #adminEnergie .enrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  @media(max-width:900px){#adminEnergie .enrow{grid-template-columns:1fr 1fr;}}
+  #adminEnergie .af label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+  #adminEnergie .af input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff;box-sizing:border-box;}
   @media(max-width:1000px){.admincols{grid-template-columns:1fr 1fr;}}
   @media(max-width:560px){.admincols{grid-template-columns:1fr;}}
   .admincol{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb;}
@@ -312,6 +318,7 @@
     <h2>⚙️ Adminbereich – Konditionen &amp; Kriterien der vier Darlehen</h2>
     <p class="asub">Zinsvorgaben und Grenzen anpassen – die Änderungen wirken sofort im Rechner und werden lokal gespeichert (bis zum nächsten Mal). „Auf Standard zurücksetzen" stellt die Werksvorgaben wieder her.</p>
     <div class="admincols" id="adminBody"></div>
+    <div id="adminEnergie"></div>
     <div class="adminbtns">
       <button class="cta green" id="adminApply">Speichern &amp; Anwenden</button>
       <button class="ghost" id="adminReset">Auf Standard zurücksetzen</button>
@@ -517,6 +524,29 @@
           <label><input type="checkbox" id="mod_aussen"><span>Außenanlagen / Garten / Zufahrt</span></label>
           <label><input type="checkbox" id="mod_sonst"><span>Sonstige Modernisierung / Renovierung</span></label>
         </div>
+      </div>
+
+      <div class="card hidden" id="energieCard">
+        <h2>☀️ Energie-Ersparnis &amp; Einspeisung</h2>
+        <p class="sub">Bei erneuerbaren Maßnahmen: geschätzte Stromersparnis und PV-Einspeisung – als monatlicher Vorteil dargestellt. Alle Werte sind Richtwerte (EEG-abhängig) und hier anpassbar.</p>
+        <div id="energiePvWrap">
+          <div class="subhead" style="border:none;padding-top:0">Photovoltaik</div>
+          <div class="row">
+            <div class="field"><label>Anlagenleistung (kWp)</label><input type="number" id="en_kwp" value="" min="0" step="0.1"></div>
+            <div class="field"><label>Jahresertrag (kWh/Jahr) <span class="hint">auto aus kWp, überschreibbar</span></label><input type="number" id="en_kwh" value="" min="0"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Einspeise-Modell</label>
+              <select id="en_modus"><option value="teil">Teileinspeisung (Eigenverbrauch + Überschuss)</option><option value="voll">Volleinspeisung</option></select></div>
+            <div class="field" id="en_eigenWrap"><label>Eigenverbrauch (%)</label><input type="number" id="en_eigen" value="" min="0" max="100"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Strompreis (€/kWh)</label><input type="number" id="en_strompreis" value="" step="0.01" min="0"></div>
+            <div class="field"><label>Einspeisevergütung (ct/kWh)</label><input type="number" id="en_verg" value="" step="0.1" min="0"></div>
+          </div>
+        </div>
+        <div class="field"><label>Sonstige Stromeinsparung (kWh/Jahr) <span class="hint">z. B. Wärmepumpe/Dämmung – optional</span></label><input type="number" id="en_sonst" value="" min="0"></div>
+        <div id="en_result" style="margin-top:10px;padding:11px 13px;border-radius:10px;background:var(--brandsoft);border:1px solid var(--line);font-weight:600;color:var(--brandink);line-height:1.5"></div>
       </div>
 
       <div class="card">
@@ -1260,6 +1290,7 @@ let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // K
 let activeProduct = 'green';                    // 'green' | 'alt' | 'bkm' | 'turbo'
 let manualProduct = null;                       // vom Nutzer per Kachel gewähltes Produkt (weiche Wahl) oder null = Automatik
 let productFeasible = {green:false, alt:false, bkm:false, turbo:false};   // Machbarkeit je Produkt (für Farbwürfel-Ausgrauung)
+let activeRate = 0;                                                       // Monatsrate des aktiven Produkts (für Energie-Netto-Rechnung)
 const PRODUCT_LABEL = {green:'Green Energie Darlehen', alt:'Modernisierungs-Privatdarlehen', bkm:'Blanko-Darlehen (BKM)', turbo:'Wohndarlehen Turbo'};
 
 /* ===================== Zentrale Konfiguration (Adminbereich) ===================== */
@@ -1272,12 +1303,14 @@ const DEFAULT_CFG = {
   bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, qmSatz:0, autoSatz:0, mietAnsatz:75,
     allowed:['angestellte','arbeiter','beamte','rentner','selbst','hausfrau'] },
   turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
-    allowed:['angestellte','arbeiter','beamte','rentner'] }
+    allowed:['angestellte','arbeiter','beamte','rentner'] },
+  // Produktübergreifende Energie-/Einspeise-Voreinstellungen (Richtwerte, EEG-abhängig – im Admin & Front änderbar)
+  energie: { strompreis:0.30, ertragProKwp:950, eigenquote:30, verguetungTeil:8.0, verguetungVoll:12.6 }
 };
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
 
 function loadCfg(){ try{ const s=localStorage.getItem('darlehenCfg'); if(s){ const p=JSON.parse(s);
-  ['green','alt','bkm','turbo'].forEach(k=>{ if(p[k]) Object.assign(CFG[k],p[k]); }); } }catch(e){} }
+  ['green','alt','bkm','turbo'].forEach(k=>{ if(p[k]) Object.assign(CFG[k],p[k]); }); if(p.energie) Object.assign(CFG.energie,p.energie); } }catch(e){} }
 function saveCfg(){ try{ localStorage.setItem('darlehenCfg', JSON.stringify(CFG)); }catch(e){} }
 
 function setSlider(id,val){ const e=$(id); if(e) e.value=val; }
@@ -1320,6 +1353,43 @@ function updateTiles(){
   set('tip_turbo', tip('Wohndarlehen Turbo', [['Sollzins',num2(CFG.turbo.zins)+' %'],['Betrag',euro(TURBO_MIN)+'–'+euro(TURBO_MAX)],['Lebensh.',CFG.turbo.lebensQuote+' %'],['Höchstalter',CFG.turbo.alterMax+' J.']]));
 }
 // Aktive/gewählte Kachel markieren
+/* ====== Energie-Ersparnis & Einspeisung ====== */
+function computeEnergie(){
+  const e=CFG.energie;
+  const strompreis = n('en_strompreis')>0 ? n('en_strompreis') : +e.strompreis;
+  let pvJahr=0;
+  const hasPV=chk('vorh_pv');
+  if(hasPV){
+    const kwh = n('en_kwh')>0 ? n('en_kwh') : n('en_kwp')*(+e.ertragProKwp);
+    const verg = n('en_verg')>0 ? n('en_verg') : (val('en_modus')==='voll'?+e.verguetungVoll:+e.verguetungTeil); // ct/kWh
+    if(val('en_modus')==='voll'){ pvJahr = kwh*(verg/100); }
+    else { const eigen=(n('en_eigen')>0?n('en_eigen'):+e.eigenquote)/100; pvJahr = kwh*eigen*strompreis + kwh*(1-eigen)*(verg/100); }
+  }
+  const sonstJahr = n('en_sonst')*strompreis;
+  const jahr = pvJahr + sonstJahr;
+  return {jahr, monat:jahr/12, hasPV, pvJahr, sonstJahr};
+}
+function updateEnergie(){
+  const card=$('energieCard'); if(!card) return;
+  const showCard = selectedVorhaben().length>0;   // nur bei energetischer/erneuerbarer Maßnahme
+  card.classList.toggle('hidden', !showCard);
+  if(!showCard) return;
+  const e=CFG.energie;
+  const pv=chk('vorh_pv'); $('energiePvWrap').classList.toggle('hidden', !pv);
+  const teil = val('en_modus')!=='voll';
+  const ew=$('en_eigenWrap'); if(ew) ew.classList.toggle('hidden', !teil);
+  // Admin-Voreinstellungen füllen, solange das Feld leer ist (im Front überschreibbar)
+  if(!(n('en_strompreis')>0) && $('en_strompreis')) $('en_strompreis').value=e.strompreis;
+  if(!(n('en_eigen')>0) && $('en_eigen')) $('en_eigen').value=e.eigenquote;
+  if(!(n('en_verg')>0) && $('en_verg')) $('en_verg').value=(val('en_modus')==='voll'?e.verguetungVoll:e.verguetungTeil);
+  const r=computeEnergie(); const box=$('en_result'); if(!box) return;
+  if(r.jahr>0){
+    let html='💡 <b>Geschätzter Energie-Vorteil: ca. '+euro2(r.monat)+' / Monat</b> (rund '+euro(Math.round(r.jahr))+' / Jahr).';
+    if(activeRate>0){ const netto=activeRate-r.monat;
+      html+='<br>Darlehensrate '+euro2(activeRate)+' − Energie-Vorteil '+euro2(r.monat)+' = <b>effektive Netto-Belastung ca. '+euro2(netto)+' / Monat</b>'+(netto<0?' – rechnerischer Überschuss!':'')+'.'; }
+    box.innerHTML=html;
+  } else { box.innerHTML='Anlagenleistung/Ertrag oder eine Stromeinsparung eingeben, um den monatlichen Vorteil zu sehen.'; }
+}
 function updateProdTiles(){
   document.querySelectorAll('#prodTiles .ptile').forEach(el=>{
     const p=el.dataset.prod;
@@ -1856,6 +1926,8 @@ function calcQuick(){
   $('greenCondAltHint').classList.toggle('hidden', !anyAlt);
   setProductTheme(activeProduct);
   updateProdTiles();
+  activeRate = activeProduct==='green'?rate:(activeProduct==='alt'?(alt?alt.rate:0):(activeProduct==='bkm'?(bkm?bkm.rate:0):(turbo?turbo.rate:0)));
+  updateEnergie();
 
   const bar=$('resultbar'), rbt=$('rbText'); bar.className='resultbar';
   const rbMaxLbl=$('rbMaxLbl');
@@ -2577,6 +2649,8 @@ async function generatePdfCore(){
   rightAt('Erstellt am '+now.toLocaleDateString('de-DE')+' '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),RX,PH-30,8.5,font,brandLt);
   y=PH-90;
 
+  TP('Unverbindliches, freibleibendes Angebot – kein Rechtsanspruch auf Abschluss. Alle Konditionen sind vorläufig; maßgeblich sind allein die Vertragsbedingungen des jeweiligen Produktpartners.', grey, 8);
+  gap(4);
   H('Gewuenschte Finanzierung & Berechnung');
   KV('Tippgeber / Berater', berater);
   KV('Produkt', produktName);
@@ -2593,6 +2667,22 @@ async function generatePdfCore(){
   const erg = (window._finalErrs&&window._finalErrs.length)?'Ablehnungsgrund vorhanden':(window._finalWarns&&window._finalWarns.length?'Moeglich - mit Hinweisen':'Alle Kriterien erfuellt');
   KV('Ergebnis finale Pruefung', erg);
   gap(6);
+
+  const en=computeEnergie();
+  if(en.jahr>0){
+    H('Energie-Ersparnis & Einspeisung');
+    if(en.hasPV){
+      const eC=CFG.energie; const kwh=n('en_kwh')>0?n('en_kwh'):n('en_kwp')*(+eC.ertragProKwp);
+      if(n('en_kwp')>0) KV('PV-Anlagenleistung', num2(n('en_kwp'))+' kWp');
+      KV('Jahresertrag', Math.round(kwh)+' kWh/Jahr');
+      KV('Einspeise-Modell', val('en_modus')==='voll'?'Volleinspeisung':('Teileinspeisung (Eigenverbrauch '+(n('en_eigen')>0?n('en_eigen'):eC.eigenquote)+' %)'));
+      KV('Strompreis / Einspeiseverguetung', num2(n('en_strompreis')>0?n('en_strompreis'):eC.strompreis)+' EUR/kWh / '+num2(n('en_verg')>0?n('en_verg'):(val('en_modus')==='voll'?eC.verguetungVoll:eC.verguetungTeil))+' ct/kWh');
+    }
+    if(en.sonstJahr>0) KV('Sonstige Stromeinsparung', Math.round(n('en_sonst'))+' kWh/Jahr');
+    KV('Energie-Vorteil', eP(en.monat)+' / Monat  (rund '+eP(en.jahr)+' / Jahr)');
+    KV('Effektive Netto-Belastung', eP(rate-en.monat)+' / Monat  (Rate '+eP(rate)+' - Vorteil '+eP(en.monat)+')');
+    gap(6);
+  }
 
   if(isBkm){
     const b=lastBkm;
@@ -2795,6 +2885,9 @@ async function generatePdfCore(){
   docs.forEach(([lbl,id,opt])=>{ const el=$(id); const f=el?el.files:null; KV(lbl, (f&&f.length)?(f.length+' Datei(en) beigefuegt'):(opt?'nicht beigefuegt':'NOCH NACHZUREICHEN')); });
   gap(8);
 
+  H('Unverbindliches Angebot & maßgebliche Vertragsbedingungen');
+  TP('Diese Zusammenstellung und Berechnung ist ein freibleibendes, unverbindliches Angebot und begründet keinen Rechtsanspruch auf Abschluss eines Darlehens- oder Bausparvertrags. Sämtliche Angaben, Konditionen (Sollzins, effektiver Jahreszins, Laufzeit, Raten) und Berechnungen sind vorläufig, beruhen auf den vom Antragsteller gemachten Angaben und stehen unter dem Vorbehalt der Prüfung und Bonitäts-/Kreditentscheidung des jeweiligen Kreditinstituts; sie können sich ändern. Für einen Vertragsabschluss gelten ausschließlich die Vertragsbedingungen, das Preis- und Leistungsverzeichnis sowie die vorvertraglichen Informationen (u. a. Europäisches Standardisiertes Merkblatt/ESIS) des jeweiligen Produktpartners (Bank/Bausparkasse). Bei Abweichungen gehen die Bedingungen des jeweiligen Produktpartners diesem Dokument vor.', dark, 8.5);
+  gap(6);
   H('Anbieter & Rechtliches');
   T('Bankshop - Vermittlung von Bankdienstleistungen (CEB Bankshop AG)\nStallbaumstrasse 11, 04155 Leipzig - Tel. 0341-590840 - info@bankshop.de\nImpressum: https://www.bankshop.de/impressum.html\nDatenschutzerklaerung: https://www.bankshop.de/datenschutz.html',grey,8.5);
   gap(5);
@@ -2917,6 +3010,9 @@ $('vbList').addEventListener('change',e=>{ const t=e.target; if(t.dataset && t.d
 $('vbList').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-del]'); if(b){ VB.splice(+b.dataset.del,1); renderVB(); syncVB(); } });
 
 document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',calcQuick));
+// Energie: Jahresertrag automatisch aus kWp; Vergütung bei Wechsel des Einspeise-Modells neu vorbelegen
+if($('en_kwp')) $('en_kwp').addEventListener('input',()=>{ if($('en_kwh')) $('en_kwh').value=Math.round(n('en_kwp')*(+CFG.energie.ertragProKwp)); updateEnergie(); });
+if($('en_modus')) $('en_modus').addEventListener('change',()=>{ if($('en_verg')) $('en_verg').value=''; updateEnergie(); });
 document.querySelectorAll('#step2 input, #step2 select').forEach(el=>el.addEventListener('input',()=>{ el.classList.remove('invalid'); calcFinal(); }));
 
 /* ===================== Adminbereich ===================== */
@@ -2956,11 +3052,24 @@ function renderAdmin(){
     html+='</div>';
   });
   body.innerHTML=html;
+  renderAdminEnergie();
+}
+function renderAdminEnergie(){
+  const ae=$('adminEnergie'); if(!ae) return; const e=CFG.energie||{};
+  const f=(k,lbl,step)=>'<div class="af"><label>'+lbl+'</label><input type="number" step="'+step+'" data-enkey="'+k+'" value="'+(e[k]!=null?e[k]:'')+'"></div>';
+  ae.innerHTML='<h3>Energie &amp; Einspeisung (produktübergreifend, EEG-Richtwerte)</h3><div class="enrow">'
+    + f('strompreis','Strompreis €/kWh',0.01)
+    + f('ertragProKwp','Ertrag kWh/kWp·J',10)
+    + f('eigenquote','Eigenverbrauch %',1)
+    + f('verguetungTeil','Einspeisung Teil ct/kWh',0.1)
+    + f('verguetungVoll','Einspeisung Voll ct/kWh',0.1)
+    + '</div>';
 }
 function readAdminForm(){
   document.querySelectorAll('#adminBody input[data-key]').forEach(el=>{ const p=el.dataset.prod,k=el.dataset.key; CFG[p][k]=(+el.value); });
   document.querySelectorAll('#adminBody select[data-key]').forEach(el=>{ const p=el.dataset.prod,k=el.dataset.key; CFG[p][k]=el.value; });
   ['alt','bkm','turbo'].forEach(prod=>{ const arr=[]; document.querySelectorAll('#adminBody input[data-emp][data-prod="'+prod+'"]').forEach(el=>{ if(el.checked) arr.push(el.dataset.emp); }); CFG[prod].allowed=arr; });
+  if(!CFG.energie) CFG.energie={}; document.querySelectorAll('#adminEnergie input[data-enkey]').forEach(el=>{ CFG.energie[el.dataset.enkey]=+el.value; });
 }
 /* ====== Admin-Code (6-stellige PIN) ====== */
 const PIN_KEY='darlehenAdminPin2';                 // Schlüssel für geräteeigene Code-Änderung
