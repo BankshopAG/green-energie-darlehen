@@ -1189,6 +1189,7 @@
     <div class="card">
       <h2>Antrag &amp; Unterlagen als PDF</h2>
       <p class="sub">Erzeugt eine einzige PDF mit allen Angaben, Haushaltsrechnung, Berechnung, Darlehensverlauf, SCHUFA-Klausel/Unterschrift und den hochgeladenen Dokumenten.</p>
+      <div class="field"><label>Tippgeber / Berater (Name) <span class="req">*</span> <span class="hint">wird vor der PDF-Erstellung benötigt</span></label><input type="text" id="beraterName" placeholder="Name des Tippgebers oder Beraters"></div>
       <button class="cta green" id="genPdf">📄 Antrag &amp; Unterlagen als PDF erstellen &amp; herunterladen</button>
       <div class="pdfstatus" id="pdfStatus"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
@@ -2512,6 +2513,9 @@ function eP(x){ return num2(x)+' EUR'; }
 async function generatePdfCore(){
   const status=$('pdfStatus');
   if(!window.PDFLib){ status.textContent='PDF-Bibliothek nicht geladen (Internetverbindung nötig).'; status.style.color='var(--red)'; return null; }
+  const berater=(val('beraterName')||'').trim();
+  if(!berater){ status.textContent='Bitte zuerst den Namen des Tippgebers/Beraters angeben.'; status.style.color='var(--red)';
+    const el=$('beraterName'); if(el){ el.classList.add('invalid'); try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){} el.focus(); } return null; }
   status.style.color='var(--brandink)'; status.textContent='PDF wird erstellt…';
   calcFinal();
   const isAlt = activeProduct==='alt';
@@ -2531,8 +2535,14 @@ async function generatePdfCore(){
   const pdf=await PDFDocument.create();
   const font=await pdf.embedFont(StandardFonts.Helvetica);
   const bold=await pdf.embedFont(StandardFonts.HelveticaBold);
-  const white=rgb(1,1,1), brand=rgb(0.08,0.61,0.34), brandLt=rgb(0.80,0.93,0.85), brandSoft=rgb(0.91,0.97,0.93);
-  const dark=rgb(0.07,0.15,0.10), grey=rgb(0.36,0.44,0.39), lineC=rgb(0.86,0.92,0.88), zebra=rgb(0.965,0.982,0.972);
+  const white=rgb(1,1,1);
+  // Produktabhängige Farbpalette (passend zu den Farbwürfeln im Frontend)
+  const TH = isTurbo ? {b:[0.910,0.349,0.047], lt:[0.98,0.85,0.72], soft:[0.99,0.95,0.90], acc:[0.76,0.25,0.05]}
+          : isBkm    ? {b:[0.478,0.310,0.816], lt:[0.89,0.83,0.97], soft:[0.955,0.93,0.99], acc:[0.36,0.20,0.68]}
+          : isAlt    ? {b:[0.169,0.561,0.839], lt:[0.82,0.90,0.97], soft:[0.92,0.955,0.99], acc:[0.12,0.44,0.69]}
+          :            {b:[0.082,0.616,0.341], lt:[0.80,0.93,0.85], soft:[0.91,0.97,0.93], acc:[0.05,0.42,0.24]};
+  const brand=rgb(TH.b[0],TH.b[1],TH.b[2]), brandLt=rgb(TH.lt[0],TH.lt[1],TH.lt[2]), brandSoft=rgb(TH.soft[0],TH.soft[1],TH.soft[2]), accent=rgb(TH.acc[0],TH.acc[1],TH.acc[2]);
+  const dark=rgb(0.10,0.13,0.16), grey=rgb(0.40,0.43,0.47), lineC=rgb(0.86,0.88,0.90), zebra=brandSoft;
   const A4=[595.28,841.89]; const PW=A4[0], PH=A4[1]; const M=50, RX=545;
   let page, y;
   function rightAt(t,xr,yy,sz,f,c){ const w=f.widthOfTextAtSize(t,sz); page.drawText(t,{x:xr-w,y:yy,size:sz,font:f,color:c}); }
@@ -2549,16 +2559,17 @@ async function generatePdfCore(){
 
   page=pdf.addPage(A4);
   page.drawRectangle({x:0,y:PH-66,width:PW,height:66,color:brand});
-  page.drawRectangle({x:0,y:PH-70,width:PW,height:4,color:rgb(0.96,0.79,0.28)});
+  page.drawRectangle({x:0,y:PH-70,width:PW,height:4,color:accent});
   page.drawText('Bankshop',{x:M,y:PH-30,size:19,font:bold,color:white});
   const bw=bold.widthOfTextAtSize('Bankshop',19);
   page.drawText('- Vermittlung von Bankdienstleistungen',{x:M+bw+10,y:PH-30,size:11,font,color:brandLt});
-  page.drawText(san(produktName+' - Modernisierungsantrag'),{x:M,y:PH-48,size:10,font:bold,color:rgb(0.98,0.90,0.60)});
+  page.drawText(san(produktName+' - Modernisierungsantrag'),{x:M,y:PH-48,size:10,font:bold,color:brandLt});
   const now=new Date();
   rightAt('Erstellt am '+now.toLocaleDateString('de-DE')+' '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),RX,PH-30,8.5,font,brandLt);
   y=PH-90;
 
   H('Gewuenschte Finanzierung & Berechnung');
+  KV('Tippgeber / Berater', berater);
   KV('Produkt', produktName);
   KV('Wunschsumme', eP(wunsch)+((activeProduct==='green' && wunsch>GREEN_MAX)?'  (ausserhalb Green-Rahmen!)':''));
   KV('Laufzeit', isBkm?'157 Monate (13 J 1 M)':(lfz+' Monate ('+(lfz/12).toFixed(0)+' J.)'));
@@ -2880,6 +2891,7 @@ $('toStep3').addEventListener('click',()=>{
   $('step2Missing').textContent=''; prepStep3(); showStep(3); updateDocGate(); if(!val('sigDatum')) $('sigDatum').value=new Date().toLocaleDateString('de-DE');
 });
 $('backStep2').addEventListener('click',()=>showStep(2));
+$('beraterName').addEventListener('input',()=>$('beraterName').classList.remove('invalid'));
 $('genPdf').addEventListener('click',()=>buildPDF());
 $('printBtn').addEventListener('click',()=>printPDF());
 $('mailBtn').addEventListener('click',()=>emailPDF());
