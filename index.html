@@ -582,8 +582,9 @@
           <div class="field"><label>Sollzins p.a. <span class="slider-val" id="zinsVal">5,54 %</span></label>
             <input type="range" id="zins" min="3.0" max="12" step="0.01" value="5.54">
             <div class="hint" style="margin-top:2px">Green-Empfehlung 5,54 % · effektiv <span id="effVal">5,68</span> %</div></div>
-          <div class="field"><label>Laufzeit <span class="slider-val" id="lfzVal">96 Monate</span></label>
-            <input type="range" id="lfz" min="12" max="240" step="6" value="96"></div>
+          <div class="field"><label>Laufzeit <span class="slider-val" id="lfzVal">240 Monate</span></label>
+            <input type="range" id="lfz" min="24" max="240" step="6" value="240">
+            <div class="hint" id="lfzHint" style="margin-top:2px"></div></div>
         </div>
         <div class="altnote hidden" id="greenCondAltHint">Für Ihre Wunschsumme greift das <b>Modernisierungs-Privatdarlehen</b> – Zins und Laufzeit stellen Sie im blauen Alternativfeld weiter unten ein.</div>
       </div>
@@ -1350,6 +1351,9 @@ function applyCfg(){
   // Slider-Voreinstellungen (Zins) & Grenzen
   setSlider('zins', g.zins); setSlider('altZins', a.zins); setSlider('bkmZins', b.zins); setSlider('turboZins', t.zins);
   const ws=$('wunsch'); if(ws){ ws.min=Math.min(5000,BKM_MIN); ws.max=Math.max(SLIDER_MAX,ALT_MAX); }
+  // Laufzeit-Slider an die Admin-Grenzen binden (Green & Modernisierung)
+  const ls=$('lfz'); if(ls){ ls.min=MIN_LFZ; ls.max=MAX_LFZ; }
+  const as=$('altLfz'); if(as){ as.min=ALT_LFZ_MIN; as.max=ALT_LFZ_MAX; }
   updateEckdaten();
 }
 // Eckdaten-Karten mit aktuellen Werten aktualisieren
@@ -1904,7 +1908,42 @@ function updateAgeBadge(which){
   else { badge.textContent='Endalter '+ende.toFixed(0); }
 }
 
+/* ====== Laufzeit-Automatik: immer die längste zulässige Laufzeit → geringste Rate ====== */
+// Engste Befristung der Kreditnehmer in Monaten (Angaben aus Schritt 2), null wenn unbefristet/leer
+function befristMonate(){
+  let bis=null;
+  const pr=p=>{ if(val(p+'_status')==='befristet'){ const m=monatBis(val(p+'_befristet')); if(m!==null) bis=(bis===null?m:Math.min(bis,m)); } };
+  pr('b1'); if(val('antragTyp')==='2') pr('b2');
+  return bis;
+}
+// Längste Laufzeit, die Produktgrenze, Endalter und Befristung zulässt (auf Slider-Raster)
+function maxLfzGreen(){
+  const el=$('lfz'); const st=Math.max(1, +(el&&el.step)||6);
+  let cap=MAX_LFZ, grund='Produktgrenze';
+  const alterMax=Math.max(n('alterKN1'), val('antragTyp')==='2'?n('alterKN2'):0);
+  const capAlter=Math.floor((ENDALTER_MAX-alterMax)*12);
+  if(capAlter<cap){ cap=capAlter; grund='Endalter '+ENDALTER_MAX+' J.'; }
+  const bef=befristMonate();
+  if(bef!==null && bef<cap){ cap=bef; grund='Befristung des Arbeitsvertrags'; }
+  cap=MIN_LFZ+Math.floor(Math.max(0,cap-MIN_LFZ)/st)*st;
+  return {lfz:Math.max(MIN_LFZ,Math.min(MAX_LFZ,cap)), grund};
+}
+// Slider auf die längste mögliche Laufzeit setzen; true, wenn der Wert dadurch geändert wurde
+function syncLfzAuto(){
+  const el=$('lfz'); if(!el) return false;
+  const m=maxLfzGreen(), vorher=+el.value;
+  if(!el.dataset.manual || vorher>m.lfz) el.value=m.lfz;   // manuell verkürzt bleibt, zu lang wird gekappt
+  const hint=$('lfzHint');
+  if(hint){
+    hint.innerHTML = (el.dataset.manual && +el.value<m.lfz)
+      ? 'Manuell verkürzt – die Rate ist dadurch höher. <a href="#" id="lfzAuto">↺ längste Laufzeit ('+m.lfz+' Monate)</a>'
+      : 'Automatisch die längste mögliche Laufzeit: '+m.lfz+' Monate ('+(m.lfz/12).toLocaleString('de-DE',{maximumFractionDigits:1})+' Jahre; Grenze: '+m.grund+') – das ergibt die geringste Rate.';
+  }
+  return +el.value!==vorher;
+}
+
 function calcQuick(){
+  syncLfzAuto();
   const zins=n('zins'), eff=(zins+EFF_SPREAD), lfz=n('lfz'), wunsch=n('wunsch');
   $('zinsVal').textContent=num2(zins)+' %';
   $('effVal').textContent=num2(eff);
@@ -2311,6 +2350,8 @@ function showStep(k){
 }
 
 function calcFinal(){
+  // Befristung aus Schritt 2 kann die maximale Laufzeit verkürzen → Automatik nachziehen
+  if(syncLfzAuto()) calcQuick();
   // Übernahme abhängiger Felder
   const zweiter=val('antragTyp')==='2';
   $('e_neben').value = (n('nebenKN1')+(zweiter?n('nebenKN2'):0));
@@ -3083,6 +3124,10 @@ $('vbList').addEventListener('input',e=>{ const t=e.target; if(t.dataset && t.da
 $('vbList').addEventListener('change',e=>{ const t=e.target; if(t.dataset && t.dataset.i!==undefined && t.dataset.k==='typ'){ VB[+t.dataset.i].typ=t.value; syncVB(); } });
 $('vbList').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-del]'); if(b){ VB.splice(+b.dataset.del,1); renderVB(); syncVB(); } });
 
+// Laufzeit: standardmäßig automatisch die längste mögliche – ein Zug am Slider hat Vorrang
+$('lfz').addEventListener('input',()=>{ $('lfz').dataset.manual='1'; });
+$('lfzHint').addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('#lfzAuto'); if(!a) return;
+  e.preventDefault(); $('lfz').dataset.manual=''; calcQuick(); if(typeof calcFinal==='function') calcFinal(); });
 document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',()=>{ _userTouched=true; calcQuick(); }));
 // Energie: Jahresertrag automatisch aus kWp – aber nur solange kWh nicht manuell überschrieben wurde
 if($('en_kwh')) $('en_kwh').addEventListener('input',()=>{ $('en_kwh').dataset.manual = $('en_kwh').value.trim()?'1':''; });
