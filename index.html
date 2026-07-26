@@ -858,18 +858,13 @@
     </div>
 
     <div class="card">
-      <h2>Bonität &amp; Kontoverbindung</h2>
+      <h2>Bonität</h2>
       <div class="row">
         <div class="field"><label>Rücklastschriften / Nichtausführung von Daueraufträgen/Überweisungen mangels Deckung?</label>
           <select id="ruecklast"><option value="nein">Nein</option><option value="ja">Ja</option></select></div>
         <div class="field"><label>Zahlungen an Inkassounternehmen / Pfändungen?</label>
           <select id="inkassoPfaendung"><option value="nein">Nein</option><option value="ja">Ja</option></select></div>
       </div>
-      <div class="row">
-        <div class="field"><label>IBAN</label><input type="text" id="k_iban" placeholder="DE.."></div>
-        <div class="field"><label>BIC</label><input type="text" id="k_bic"></div>
-      </div>
-      <div class="check"><input type="checkbox" id="rsv"><label style="margin:0">Restschuldversicherung gewünscht (Todesfall, Arbeitslosigkeit, Arbeitsunfähigkeit, Scheidung)</label></div>
     </div>
 
     <div class="card">
@@ -2656,8 +2651,6 @@ async function generatePdfCore(){
   KV('Verbindlichkeiten Restschuld', eP(vb.restSum));
   KV('Ruecklastschriften', val('ruecklast')==='ja'?'JA':'nein');
   KV('Inkasso / Pfaendung', val('inkassoPfaendung')==='ja'?'JA':'nein');
-  KV('Restschuldversicherung gewuenscht', chk('rsv')?'ja':'nein');
-  KV('IBAN / BIC', (val('k_iban')||'-')+' / '+(val('k_bic')||'-'));
   gap(8);
 
   H('Modernisierungsobjekt / Immobilie');
