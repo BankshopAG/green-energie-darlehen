@@ -39,6 +39,9 @@
   .ptile:hover{transform:translateY(-1px);box-shadow:0 3px 9px rgba(0,0,0,.25);}
   .ptile.g{background:#159d57;} .ptile.a{background:#2b8fd6;} .ptile.b{background:#7a4fd0;} .ptile.t{background:#e8590c;}
   .ptile.active{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1b2a20;}
+  .ptile.off{opacity:.32;filter:grayscale(.7);}
+  .ptile.off:hover{opacity:.55;}
+  .ptile .ptip .pt-go.bad{color:#c0392b;}
   .ptile.picked::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#1b2a20;border:1.5px solid #fff;}
   .ptile .ptip{position:absolute;top:34px;right:0;z-index:20;min-width:196px;background:#fff;color:#1b2a20;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:11.5px;font-weight:500;line-height:1.55;text-align:left;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .13s,transform .13s,visibility .13s;pointer-events:none;}
   .ptile:hover .ptip{opacity:1;visibility:visible;transform:translateY(0);}
@@ -455,6 +458,10 @@
           <div class="field"><label>Kinder mit Kindergeld <span class="hint">259 €/Kind angesetzt</span></label><input type="number" id="kinderAnz" value="0" min="0"></div>
         </div>
         <div class="field hidden" id="mieteWrap"><label>Monatliche Miete (€) <span class="hint">nur bei Wohnart „Zur Miete" · Ansatz min. 600 €</span></label><input type="number" id="miete" value="0"></div>
+        <div class="row">
+          <div class="field"><label>Wohnfläche (m²) <span class="hint">bei Eigentum · für Nebenkosten-Ansatz</span></label><input type="number" id="hhWohnflaeche" value="0" min="0"></div>
+          <div class="field"><label>Anzahl Fahrzeuge <span class="hint">für Kfz-Kostenansatz</span></label><input type="number" id="hhFahrzeuge" value="0" min="0"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -470,15 +477,15 @@
 
       <div class="card">
         <h2>💳 Bestehende Finanzierungen</h2>
-        <p class="sub">Wichtig für die Zuordnung: <b>Nur Raten-/Konsumkredite zählen zur 20×-Verschuldungsgrenze</b>. Immobilienkredite zählen <b>nicht</b> zur Grenze – sie fließen nur in die Haushaltsrechnung.</p>
+        <p class="sub">Raten-/Konsumkredite und Immobilienfinanzierung bitte getrennt eintragen – beides fließt in die Haushaltsrechnung ein.</p>
 
-        <div class="subhead" style="border:none;padding-top:0">Raten-/Konsumkredite <span class="hint">Ratenkredit, Dispo, Kreditkarte, Leasing – zählen zur 20×-Grenze</span></div>
+        <div class="subhead" style="border:none;padding-top:0">Raten-/Konsumkredite <span class="hint">Ratenkredit, Dispo, Kreditkarte, Leasing</span></div>
         <div class="row">
           <div class="field"><label>Rate / Monat (€)</label><input type="number" id="kreditraten" value="0"></div>
-          <div class="field"><label>Restschuld gesamt (€) <span class="hint">Basis der 20×-Grenze</span></label><input type="number" id="bestSchuld" value="0"></div>
+          <div class="field"><label>Restschuld gesamt (€)</label><input type="number" id="bestSchuld" value="0"></div>
         </div>
 
-        <div class="subhead">Immobilienfinanzierung <span class="hint">zählt NICHT zur 20×-Grenze – nur Rate wirkt in der Haushaltsrechnung</span></div>
+        <div class="subhead">Immobilienfinanzierung <span class="hint">nur die Monatsrate fließt in die Haushaltsrechnung</span></div>
         <div class="row">
           <div class="field"><label>Rate / Monat (€)</label><input type="number" id="qc_immoRate" value="0"></div>
           <div class="field"><label>Restschuld (€) <span class="hint">nur informativ</span></label><input type="number" id="qc_immoRest" value="0"></div>
@@ -653,17 +660,8 @@
           <div class="row">
             <div class="field"><label>Familienstand</label>
               <select id="p1_familie"><option>ledig</option><option>verheiratet</option><option>geschieden</option><option>verwitwet</option><option>getrennt lebend</option></select></div>
-            <div class="field"><label>Geburtsname (wenn abw.)</label><input type="text" id="p1_gebname"></div>
-          </div>
-          <div class="row">
             <div class="field"><label>Geburtsdatum</label><input type="text" id="p1_gebdatum" placeholder="TT.MM.JJJJ"></div>
-            <div class="field"><label>Geburtsort</label><input type="text" id="p1_gebort"></div>
           </div>
-          <div class="row">
-            <div class="field"><label>Geburtsland</label><select id="p1_gebland"></select></div>
-            <div class="field"><label>Steuer-ID</label><input type="text" id="p1_steuerid"></div>
-          </div>
-          <div class="field"><label>Staatsangehörigkeit</label><select id="p1_nat"></select></div>
         </div>
         <div id="p2col">
           <div class="knhead">2. Kreditnehmer</div>
@@ -680,17 +678,8 @@
           <div class="row">
             <div class="field"><label>Familienstand</label>
               <select id="p2_familie"><option>ledig</option><option>verheiratet</option><option>geschieden</option><option>verwitwet</option><option>getrennt lebend</option></select></div>
-            <div class="field"><label>Geburtsname (wenn abw.)</label><input type="text" id="p2_gebname"></div>
-          </div>
-          <div class="row">
             <div class="field"><label>Geburtsdatum</label><input type="text" id="p2_gebdatum" placeholder="TT.MM.JJJJ"></div>
-            <div class="field"><label>Geburtsort</label><input type="text" id="p2_gebort"></div>
           </div>
-          <div class="row">
-            <div class="field"><label>Geburtsland</label><select id="p2_gebland"></select></div>
-            <div class="field"><label>Steuer-ID</label><input type="text" id="p2_steuerid"></div>
-          </div>
-          <div class="field"><label>Staatsangehörigkeit</label><select id="p2_nat"></select></div>
         </div>
       </div>
     </div>
@@ -700,10 +689,6 @@
       <div class="grid" style="align-items:start">
         <div>
           <div class="knhead">1. Kreditnehmer</div>
-          <div class="row">
-            <div class="field"><label>Straße <span class="hint">Vorschläge</span></label><input type="text" id="p1_strasse" list="streets1" autocomplete="off"><datalist id="streets1"></datalist></div>
-            <div class="field"><label>Hausnummer</label><input type="text" id="p1_hausnr"></div>
-          </div>
           <div class="row">
             <div class="field"><label>PLZ</label><input type="text" id="p1_plz" inputmode="numeric" maxlength="5"></div>
             <div class="field"><label>Ort</label><input type="text" id="p1_ort"></div>
@@ -722,10 +707,6 @@
           <div class="check" style="margin:2px 0 6px"><input type="checkbox" id="p2_abwAdr"><label style="margin:0">Abweichende Adresse (2. Kreditnehmer wohnt woanders)</label></div>
           <div class="hint" id="p2_adrNote" style="margin-bottom:10px">Anschrift wird vom 1. Kreditnehmer übernommen.</div>
           <div id="p2_adrWrap" class="hidden">
-            <div class="row">
-              <div class="field"><label>Straße</label><input type="text" id="p2_strasse" list="streets2" autocomplete="off"><datalist id="streets2"></datalist></div>
-              <div class="field"><label>Hausnummer</label><input type="text" id="p2_hausnr"></div>
-            </div>
             <div class="row">
               <div class="field"><label>PLZ</label><input type="text" id="p2_plz" inputmode="numeric" maxlength="5"></div>
               <div class="field"><label>Ort</label><input type="text" id="p2_ort"></div>
@@ -746,18 +727,7 @@
           <div class="field"><label>Einkommen Netto (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="f1_netto" readonly></div>
           <div class="field"><label>Name Arbeitgeber</label><input type="text" id="b1_agname"></div>
           <div class="field"><label>Branche</label><select id="b1_branche"></select></div>
-          <div class="row">
-            <div class="field"><label>AG Straße</label><input type="text" id="b1_agstrasse"></div>
-            <div class="field"><label>Nr.</label><input type="text" id="b1_aghausnr"></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>AG PLZ</label><input type="text" id="b1_agplz"></div>
-            <div class="field"><label>AG Ort</label><input type="text" id="b1_agort"></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>Land</label><select id="b1_agland"></select></div>
-            <div class="field"><label>Beschäftigt seit</label><input type="text" id="b1_seit" placeholder="MM.JJJJ"></div>
-          </div>
+          <div class="field"><label>Beschäftigt seit</label><input type="text" id="b1_seit" placeholder="MM.JJJJ"></div>
           <div class="check"><input type="checkbox" id="b1_probe"><label style="margin:0">Noch in Probezeit</label></div>
           <div class="check"><input type="checkbox" id="b1_kurzarbeit"><label style="margin:0">Aktuell in Kurzarbeit <span class="hint">(nicht möglich)</span></label></div>
           <div class="field"><label>Beschäftigungsstatus</label>
@@ -771,18 +741,7 @@
           <div class="field"><label>Einkommen Netto (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="f2_netto" readonly></div>
           <div class="field"><label>Name Arbeitgeber</label><input type="text" id="b2_agname"></div>
           <div class="field"><label>Branche</label><select id="b2_branche"></select></div>
-          <div class="row">
-            <div class="field"><label>AG Straße</label><input type="text" id="b2_agstrasse"></div>
-            <div class="field"><label>Nr.</label><input type="text" id="b2_aghausnr"></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>AG PLZ</label><input type="text" id="b2_agplz"></div>
-            <div class="field"><label>AG Ort</label><input type="text" id="b2_agort"></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>Land</label><select id="b2_agland"></select></div>
-            <div class="field"><label>Beschäftigt seit</label><input type="text" id="b2_seit" placeholder="MM.JJJJ"></div>
-          </div>
+          <div class="field"><label>Beschäftigt seit</label><input type="text" id="b2_seit" placeholder="MM.JJJJ"></div>
           <div class="check"><input type="checkbox" id="b2_probe"><label style="margin:0">Noch in Probezeit</label></div>
           <div class="check"><input type="checkbox" id="b2_kurzarbeit"><label style="margin:0">Aktuell in Kurzarbeit <span class="hint">(nicht möglich)</span></label></div>
           <div class="field"><label>Beschäftigungsstatus</label>
@@ -820,7 +779,7 @@
 
     <div class="card">
       <h2>Verbindlichkeiten <span class="hint" style="font-weight:600">– Raten-/Konsumkredite</span></h2>
-      <p class="sub">Nur Raten-/Konsumkredite (Ratenkredit, Dispo, Kreditkarte, Leasing) – jeweils über „+ hinzufügen" einzeln anlegen. Diese <b>zählen zur 20×-Grenze</b>. Immobilienkredite gehören in die Immobilie-Sektion und zählen dort <b>nicht</b> mit.</p>
+      <p class="sub">Nur Raten-/Konsumkredite (Ratenkredit, Dispo, Kreditkarte, Leasing) – jeweils über „+ hinzufügen" einzeln anlegen. Immobilienkredite gehören in die Immobilie-Sektion.</p>
       <div id="vbList"></div>
       <button class="ghost" id="vbAdd" type="button">+ Verbindlichkeit hinzufügen</button>
       <div class="field hidden" id="vSummeWrap" style="margin-top:14px"><label>Summe Raten / Restschuld</label><input type="text" id="v_summe" readonly></div>
@@ -859,7 +818,7 @@
               <div class="field"><label>Nebenkosten / Monat (€)</label><input type="number" id="ob_nebenkosten" value="0"></div>
             </div>
             <div class="field"><label>Kalt-Mieteinnahmen (€) <span class="hint">aus Quick-Check</span></label><input type="number" id="ob_mietkalt" readonly></div>
-            <div class="subhead">Bestehende Immobilienfinanzierung <span class="hint">zählt NICHT zur 20×-Grenze</span></div>
+            <div class="subhead">Bestehende Immobilienfinanzierung <span class="hint">nur die Monatsrate fließt in die Haushaltsrechnung</span></div>
             <div class="row">
               <div class="field"><label>Rate/Monat (€)</label><input type="number" id="ob_darlehenRate" value="0"></div>
               <div class="field"><label>Restschuld (€)</label><input type="number" id="ob_darlehenRest" value="0"></div>
@@ -1287,18 +1246,19 @@ let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // K
 
 let activeProduct = 'green';                    // 'green' | 'alt' | 'bkm' | 'turbo'
 let manualProduct = null;                       // vom Nutzer per Kachel gewähltes Produkt (weiche Wahl) oder null = Automatik
+let productFeasible = {green:false, alt:false, bkm:false, turbo:false};   // Machbarkeit je Produkt (für Farbwürfel-Ausgrauung)
 const PRODUCT_LABEL = {green:'Green Energie Darlehen', alt:'Modernisierungs-Privatdarlehen', bkm:'Blanko-Darlehen (BKM)', turbo:'Wohndarlehen Turbo'};
 
 /* ===================== Zentrale Konfiguration (Adminbereich) ===================== */
 const EMPLOY_OPTS = [['angestellte','Angestellte'],['arbeiter','Arbeiter'],['beamte','Beamte'],['rentner','Rentner'],['selbst','Selbständige'],['hausfrau','Hausfrau/-mann'],['azubi','Azubi'],['zeitarbeit','Zeitarbeit'],['grenzgaenger','Grenzgänger']];
 const DEFAULT_CFG = {
-  green: { name:'Green Energie Darlehen', zins:5.54, eff:5.68, min:10000, max:75000, lfzMin:24, lfzMax:240, hhrMin:100, lebensQuote:40, mietAnsatz:75, minMiete:600, verschFaktor:20, alterMax:75, endalterMax:80,
+  green: { name:'Green Energie Darlehen', zins:5.54, eff:5.68, min:10000, max:75000, lfzMin:24, lfzMax:240, hhrMin:100, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, minMiete:600, verschFaktor:20, alterMax:75, endalterMax:80,
     allowed:['angestellte','arbeiter','beamte','rentner'] },
-  alt:   { name:'Modernisierungs-Privatdarlehen (Volksbank)', zins:7.10, min:25000, max:100000, lfzMin:120, lfzMax:240, hhrMin:0, lebensQuote:40, mietAnsatz:75,
+  alt:   { name:'Modernisierungs-Privatdarlehen (Volksbank)', zins:7.10, min:25000, max:100000, lfzMin:120, lfzMax:240, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75,
     allowed:['angestellte','arbeiter','beamte','rentner','hausfrau','selbst'] },
-  bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, mietAnsatz:75,
+  bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, qmSatz:0, autoSatz:0, mietAnsatz:75,
     allowed:['angestellte','arbeiter','beamte','rentner','selbst','hausfrau'] },
-  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:50000, max:75000, lfzC10:144, lfzC15:264, hhrMin:0, alterMax:60, lebensQuote:40, mietAnsatz:75,
+  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:50000, max:75000, lfzC10:144, lfzC15:264, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
     allowed:['angestellte','arbeiter','beamte','rentner'] }
 };
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
@@ -1352,6 +1312,11 @@ function updateProdTiles(){
     const p=el.dataset.prod;
     el.classList.toggle('active', p===activeProduct);
     el.classList.toggle('picked', p===manualProduct);
+    const ok=productFeasible[p];
+    el.classList.toggle('off', !ok);   // nicht mögliche Variante blass darstellen
+    el.setAttribute('aria-disabled', String(!ok));
+    const go=el.querySelector('.pt-go');
+    if(go){ go.textContent = ok ? '▸ Klick: Rechner auf dieses Produkt' : '✕ Mit diesen Angaben nicht möglich'; go.classList.toggle('bad', !ok); }
   });
 }
 let GREEN_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']);
@@ -1395,7 +1360,7 @@ const BRANCHEN_OPTS=['— bitte wählen —', ...BRANCHEN];
 
 const EU_PLUS=new Set(['Belgien','Bulgarien','Dänemark','Estland','Finnland','Frankreich','Griechenland','Irland','Italien','Kroatien','Lettland','Litauen','Luxemburg','Malta','Niederlande','Österreich','Polen','Portugal','Rumänien','Schweden','Slowakei','Slowenien','Spanien','Tschechien','Ungarn','Zypern','Türkei','Bosnien und Herzegowina','Serbien','Montenegro']);
 const COUNTRIES=['Deutschland','Belgien','Bulgarien','Dänemark','Estland','Finnland','Frankreich','Griechenland','Irland','Italien','Kroatien','Lettland','Litauen','Luxemburg','Malta','Niederlande','Österreich','Polen','Portugal','Rumänien','Schweden','Slowakei','Slowenien','Spanien','Tschechien','Ungarn','Zypern','Türkei','Bosnien und Herzegowina','Serbien','Montenegro','Albanien','Andorra','Nordmazedonien','Kosovo','Schweiz','Norwegen','Island','Liechtenstein','Monaco','San Marino','Vereinigtes Königreich','Ukraine','Russland','Belarus','Moldau','Georgien','Armenien','Aserbaidschan','Kasachstan','Usbekistan','Turkmenistan','Kirgisistan','Tadschikistan','Ägypten','Algerien','Marokko','Tunesien','Libyen','Nigeria','Ghana','Kenia','Kamerun','Südafrika','Äthiopien','Somalia','Sudan','Senegal','Elfenbeinküste','Angola','Kongo','Israel','Libanon','Syrien','Jordanien','Irak','Iran','Saudi-Arabien','Vereinigte Arabische Emirate','Katar','Kuwait','Jemen','Afghanistan','Pakistan','Indien','Bangladesch','Sri Lanka','Nepal','China','Japan','Südkorea','Nordkorea','Mongolei','Thailand','Vietnam','Philippinen','Indonesien','Malaysia','Singapur','Myanmar','Kambodscha','Laos','USA','Kanada','Mexiko','Brasilien','Argentinien','Chile','Kolumbien','Peru','Venezuela','Ecuador','Bolivien','Uruguay','Paraguay','Kuba','Dominikanische Republik','Australien','Neuseeland','Sonstige'];
-function natGroup(x){ if(x==='Deutschland') return 'de'; if(EU_PLUS.has(x)) return 'eu_plus'; return 'drittstaat'; }
+function natGroup(x){ if(!x) return 'eu_plus'; if(x==='Deutschland') return 'de'; if(EU_PLUS.has(x)) return 'eu_plus'; return 'drittstaat'; }
 
 fillSelect($('statusKN1'), BERUFE, 'v','t');
 fillSelect($('statusKN2'), BERUFE, 'v','t');
@@ -1414,7 +1379,7 @@ function fillNat(sel){ if(typeof sel==='string') sel=$(sel); if(!sel||!sel.appen
     const g=natGroup(c); (g==='de'?gDe:(g==='eu_plus'?gEu:gDr)).appendChild(o); });
   sel.value='Deutschland';
 }
-['p1_nat','p2_nat','p1_gebland','p2_gebland','b1_agland','b2_agland'].forEach(id=>fillNat($(id)));
+/* Nationalitäts-/Länder-Selects wurden aus dem Formular entfernt (kommen aus den Unterlagen). */
 
 /* ====== PLZ -> Ort & Straßen-Autocomplete ====== */
 async function lookupPLZ(plzId, ortId){
@@ -1445,13 +1410,11 @@ function attachStreetAC(streetId, plzId, ortId, dlId){
     }catch(e){} }, 350);
   });
 }
-attachStreetAC('p1_strasse','p1_plz','p1_ort','streets1');
-attachStreetAC('p2_strasse','p2_plz','p2_ort','streets2');
 
 function syncKN2Address(){ if(chk('p2_abwAdr')) return; ['strasse','hausnr','plz','ort'].forEach(k=>{ if($('p2_'+k)&&$('p1_'+k)) $('p2_'+k).value=$('p1_'+k).value; }); }
 function updateKN2AddrUI(){ const abw=chk('p2_abwAdr'); $('p2_adrWrap').classList.toggle('hidden', !abw); $('p2_adrNote').style.display=abw?'none':'block'; if(!abw) syncKN2Address(); }
 $('p2_abwAdr').addEventListener('change',updateKN2AddrUI);
-['p1_strasse','p1_hausnr','p1_plz','p1_ort'].forEach(id=>$(id).addEventListener('input',()=>{ if(!chk('p2_abwAdr')) syncKN2Address(); if(chk('ob_wieKN1')) syncObjektAddress(); }));
+['p1_plz','p1_ort'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('input',()=>{ if(!chk('p2_abwAdr')) syncKN2Address(); if(chk('ob_wieKN1')) syncObjektAddress(); }); });
 
 function syncObjektAddress(){ if(!chk('ob_wieKN1')) return; ['strasse','hausnr','plz','ort'].forEach(k=>{ if($('ob_'+k)&&$('p1_'+k)) $('ob_'+k).value=$('p1_'+k).value; }); }
 function updateObjektAddrUI(){ const wie=chk('ob_wieKN1'); ['ob_strasse','ob_hausnr','ob_plz','ob_ort'].forEach(id=>{ if($(id)) $(id).readOnly=wie; }); if(wie) syncObjektAddress(); }
@@ -1462,7 +1425,7 @@ $('immoVorhanden').addEventListener('change',()=>{ $('immoWrap').style.display=c
 ['b1','b2'].forEach(p=>{ const s=$(p+'_status'); if(s) s.addEventListener('change',()=>{ $(p+'_befWrap').classList.toggle('hidden', s.value!=='befristet'); }); });
 
 // Pflicht-/Benötigt-Kennzeichnung
-const NEEDED_IDS=['p1_vorname','p1_nachname','p1_gebdatum','p1_strasse','p1_plz','p1_ort','p1_email','ob_strasse','ob_plz','ob_ort'];
+const NEEDED_IDS=['p1_vorname','p1_nachname','p1_gebdatum','p1_plz','p1_ort','p1_email','ob_strasse','ob_plz','ob_ort'];
 NEEDED_IDS.forEach(id=>{ const el=$(id); if(!el)return; const lab=el.closest('.field')?el.closest('.field').querySelector('label'):null;
   if(lab && !lab.querySelector('.need')){ const s=document.createElement('span'); s.className='need'; s.textContent='•'; lab.appendChild(s); } });
 const REQUIRED_IDS=['p1_tel'];
@@ -1530,6 +1493,9 @@ function gatherHHR(product){
   const mietAns  = (q.mietAnsatz!=null?q.mietAnsatz:CFG.green.mietAnsatz)/100;
   const minMiete = (q.minMiete!=null?q.minMiete:CFG.green.minMiete);
   const hhrMin   = (q.hhrMin!=null?q.hhrMin:0);
+  const modell   = (q.hhrModell||'prozent');                                   // 'prozent' | 'pauschale'
+  const paus1=(q.paus1!=null?q.paus1:800), paus2=(q.paus2!=null?q.paus2:400), pausKind=(q.pausKind!=null?q.pausKind:200);
+  const qmSatz=(q.qmSatz!=null?+q.qmSatz:0), autoSatz=(q.autoSatz!=null?+q.autoSatz:0);
   const zweiter = val('antragTyp')==='2';
   const age1=n('alterKN1'), age2=zweiter?n('alterKN2'):0;
 
@@ -1551,12 +1517,21 @@ function gatherHHR(product){
 
   const einnahmen = netto + neben + mietErtrag + kindergeld + zusatzrente + ehegatten + kindesunterhalt + elterngeld + sonstEin;
 
-  // Ausgaben
-  const lebenshaltung = einnahmen*lebQuote;
-  let wohnkosten=0, wohnHinweis='';
+  // Ausgaben – Lebenshaltung nach Modell (Prozent vom Einkommen ODER Pauschale pro Kopf)
+  const lebenshaltung = (modell==='pauschale')
+    ? (paus1 + (zweiter?paus2:0) + pausKind*kinder)
+    : einnahmen*lebQuote;
+  // Zusatz-Abzüge (bankabhängig, im Admin einstellbar): Eigentum-Nebenkosten je m² und Pauschale je Fahrzeug
+  const wohnflaeche = n('hhWohnflaeche');
+  const fahrzeuge   = n('hhFahrzeuge');
+  const autoAbzug   = autoSatz * fahrzeuge;
+  let wohnkosten=0, wohnHinweis='', qmNK=0;
   const wohnart=val('wohnart');
   if(wohnart==='miete'){ wohnkosten=Math.max(minMiete, n('miete')); if(n('miete')<minMiete) wohnHinweis='Mietausgabe auf Mindestansatz '+euro(minMiete)+' angehoben.'; }
-  else { wohnkosten = n('ob_nebenkosten'); } // Eigentum: nur Nebenkosten (Immobilienrate separat)
+  else { // Eigentum: entweder m²-Pauschale (wenn Satz gesetzt) oder manuelle Nebenkosten
+    if(qmSatz>0){ qmNK = qmSatz*wohnflaeche; wohnkosten = qmNK; }
+    else { wohnkosten = n('ob_nebenkosten'); }
+  }
 
   // Ratenkredite (zählen zur 20×-Grenze): Detailsummen aus Schritt 2 haben Vorrang, sonst QC-Summe
   const vb=verbindlichkeiten();
@@ -1569,14 +1544,14 @@ function gatherHHR(product){
 
   const unterhaltspflicht=n('a_unterhaltspflicht'), pkv=n('a_pkv'), lvrv=n('a_lvrv'), bauspar=n('a_bauspar'), sonstAus=n('a_sonstige');
 
-  const ausgaben = lebenshaltung + wohnkosten + immoRate + unterhaltspflicht + pkv + lvrv + bauspar + sonstAus + kreditRaten;
+  const ausgaben = lebenshaltung + wohnkosten + immoRate + unterhaltspflicht + pkv + lvrv + bauspar + sonstAus + kreditRaten + autoAbzug;
   const ueberschuss = einnahmen - ausgaben;
   const verfRate = ueberschuss - hhrMin; // Rate darf Überschuss nur bis auf den produktabhängigen Mindestüberschuss aufzehren
 
-  const gesamtNetto = einnahmen; // für 20×-Grenze: monatliches Gesamtnettoeinkommen inkl. anrechenbarer Posten
+  const gesamtNetto = einnahmen; // monatliches Gesamtnettoeinkommen inkl. anrechenbarer Posten
 
   return {zweiter,age1,age2,netto,neben,nebenIgnoriert,mietErtrag,objVerm,kinder,kindergeld,zusatzrente,ehegatten,kindesunterhalt,elterngeld,sonstEin,
-    einnahmen,lebenshaltung,wohnart,wohnkosten,wohnHinweis,unterhaltspflicht,pkv,lvrv,bauspar,sonstAus,kreditRaten,bestRest,immoRate,immoRest,
+    einnahmen,lebenshaltung,lebensModell:modell,wohnart,wohnkosten,wohnHinweis,qmNK,wohnflaeche,fahrzeuge,autoAbzug,unterhaltspflicht,pkv,lvrv,bauspar,sonstAus,kreditRaten,bestRest,immoRate,immoRest,
     ausgaben,ueberschuss,verfRate,gesamtNetto};
 }
 
@@ -1680,11 +1655,12 @@ function bkmEval(){
   const immoRate = n('ob_darlehenRate')>0?n('ob_darlehenRate'):n('qc_immoRate');
   const vb=verbindlichkeiten();
   const krediteLeasing = (vb.rateSum>0?vb.rateSum:n('kreditraten')) + immoRate;
-  const belastungen = miete + krediteLeasing;   // Miete + Kredite + Leasing
+  const belastungen = miete + krediteLeasing;   // Miete + Kredite + Leasing (Basis der 50 %-Regel)
+  const zusatzAbzug = (h.qmNK||0) + (h.autoAbzug||0);   // optionale Zuschläge: Eigentum €/m² + Fahrzeuge (Admin)
   const grenze50 = BKM_BELASTUNG_QUOTE*nettoBasis;
   const regel50ok = belastungen <= grenze50 + 0.5;
-  // Verfügbar für neue Rate = Netto − Mindestbehalt − bestehende Belastungen
-  const verfRate = netto - behalt - belastungen;
+  // Verfügbar für neue Rate = Netto − Mindestbehalt − bestehende Belastungen − Zuschläge
+  const verfRate = netto - behalt - belastungen - zusatzAbzug;
 
   // Energetischer Zinsabschlag (automatisch, wenn eine energetische Maßnahme gewählt ist)
   const energetic = selectedVorhaben().length>0;
@@ -1797,9 +1773,8 @@ function calcQuick(){
   const greenShown = !(status==='red' || greenAffordFail);   // Green trägt sich selbst
   let alt=null, bkm=null, turbo=null, altActive=false, bkmActive=false, turboActive=false, blockReason='';
 
-  // Ausweichprodukte evaluieren, wenn die Automatik sie braucht ODER manuell ein Nicht-Green-Produkt gewählt ist
-  const needEval = !greenShown || (manualProduct && manualProduct!=='green');
-  if(needEval){ alt=altEval(); lastAlt=alt; bkm=bkmEval(); lastBkm=bkm; turbo=turboEval(); lastTurbo=turbo; }
+  // Alle Ausweichprodukte immer bewerten – u. a. für die Machbarkeits-Anzeige der Farbwürfel
+  alt=altEval(); lastAlt=alt; bkm=bkmEval(); lastBkm=bkm; turbo=turboEval(); lastTurbo=turbo;
   const altOK   = !!(alt   && alt.ok   && alt.inRange   && alt.affordable);
   const bkmOK   = !!(bkm   && bkm.ok   && bkm.inRange   && bkm.affordable);
   const turboOK = !!(turbo && turbo.ok && turbo.inRange && turbo.affordable);
@@ -1831,6 +1806,7 @@ function calcQuick(){
 
   altActive = chosen==='alt'; bkmActive = chosen==='bkm'; turboActive = chosen==='turbo';
   activeProduct = chosen;
+  productFeasible = {green:greenShown, alt:altOK, bkm:bkmOK, turbo:turboOK};   // für Farbwürfel-Status
   const anyAlt = altActive || bkmActive || turboActive;
   // Machbarkeit des aktiven Produkts
   const activeOK = (activeProduct==='green') ? greenShown : (activeProduct==='alt'?altOK:(activeProduct==='bkm'?bkmOK:turboOK));
@@ -1939,16 +1915,16 @@ function renderHHR(tableId, h, rate, maxFin){
   const zusatz=h.zusatzrente+h.ehegatten+h.kindesunterhalt+h.elterngeld+h.sonstEin;
   if(zusatz>0) html+=line('&nbsp;&nbsp;Weitere Einnahmen', euro2(zusatz),'sub');
   html+=line('Ausgaben gesamt', '− '+euro2(h.ausgaben));
-  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
-  html+=line('&nbsp;&nbsp;Wohnkosten', euro2(h.wohnkosten),'sub');
-  if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate <span class="hint">(nicht in 20×)</span>', euro2(h.immoRate),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;Wohnkosten'+(h.qmNK>0?' (€/m²)':''), euro2(h.wohnkosten),'sub');
+  if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
+  if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
   if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
   const fix=h.unterhaltspflicht+h.pkv+h.lvrv+h.bauspar+h.sonstAus;
   if(fix>0) html+=line('&nbsp;&nbsp;Versich./sonstige Ausgaben', euro2(fix),'sub');
   html+=line('Überschuss vor neuer Rate', euro2(h.ueberschuss),'total');
   html+=line('Neue Darlehensrate', '− '+euro2(rate));
   html+=line('Überschuss nach Rate (min. 100 €)', euro2(h.ueberschuss-rate),'total');
-  html+=line('20×-Grenze: Ratenkredite + neues Darlehen', euro2(h.bestRest+n('wunsch')) +' / '+euro2(20*h.gesamtNetto),'sub');
   t.innerHTML=html;
 }
 
@@ -2008,8 +1984,9 @@ function renderHHRalt(tableId, alt, rate){
   if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
   const ausgabenAlt = h.ausgaben - h.wohnkosten + alt.wohnAlt;
   html+=line('Ausgaben gesamt', '− '+euro2(ausgabenAlt));
-  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
   html+=line('&nbsp;&nbsp;Wohnkosten (Eigenmiete voll)', euro2(alt.wohnAlt),'sub');
+  if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
   if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
   if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
   html+=line('Überschuss vor Rate', euro2(alt.ueberschussAlt),'total');
@@ -2074,8 +2051,9 @@ function renderHHRturbo(tableId, turbo){
   if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
   const ausgabenT = h.ausgaben - h.wohnkosten + turbo.wohnT;
   html+=line('Ausgaben gesamt', '− '+euro2(ausgabenT));
-  html+=line('&nbsp;&nbsp;Lebenshaltung (40 %)', euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
   html+=line('&nbsp;&nbsp;Wohnkosten', euro2(turbo.wohnT),'sub');
+  if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
   if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
   if(h.kreditRaten>0) html+=line('&nbsp;&nbsp;Ratenkredite', euro2(h.kreditRaten),'sub');
   html+=line('Überschuss vor Rate', euro2(turbo.ueberschussT),'total');
@@ -2267,7 +2245,7 @@ function calcFinal(){
   // 20×-Verschuldungsgrenze: NUR Ratenkredite + neues Darlehen (Immobilienkredite zählen NICHT mit)
   const gesamtNachDarlehen = h.bestRest + wunsch;
   const grenze = VERSCHULDUNG_FAKTOR*h.gesamtNetto;
-  if(gesamtNachDarlehen > grenze+0.5) errs.push('Verschuldung aus Ratenkrediten + neuem Darlehen ('+euro(gesamtNachDarlehen)+') übersteigt die 20×-Grenze ('+euro(grenze)+'). Hinweis: Immobilienkredite zählen hier nicht mit.'), machbar=false;
+  if(gesamtNachDarlehen > grenze+0.5) errs.push('Die bestehenden Ratenkredite und das neue Darlehen sind für dieses Produkt zu hoch.'), machbar=false;
 
   // Green-Rahmen
   let statusRed=false;
@@ -2579,8 +2557,9 @@ async function generatePdfCore(){
     if(zusatz>0) KV('  Weitere Einnahmen', eP(zusatz));
     const ausgabenP = (isAlt||isTurbo) ? (h.ausgaben - h.wohnkosten + wohnkostenP) : h.ausgaben;
     KV('Ausgaben gesamt', '- '+eP(ausgabenP));
-    KV('  Lebenshaltung (40 %)', eP(h.lebenshaltung));
-    KV('  Wohnkosten'+((isAlt||isTurbo)?' (Eigenmiete voll)':''), eP(wohnkostenP));
+    KV('  Lebenshaltung'+(h.lebensModell==='pauschale'?' (Pauschale)':''), eP(h.lebenshaltung));
+    KV('  Wohnkosten'+((isAlt||isTurbo)?' (Eigenmiete voll)':(h.qmNK>0?' (EUR/m2)':'')), eP(wohnkostenP));
+    if(h.autoAbzug>0) KV('  Fahrzeuge', eP(h.autoAbzug));
     if(h.kreditRaten>0) KV('  Kreditraten', eP(h.kreditRaten));
     const fix=h.unterhaltspflicht+h.pkv+h.lvrv+h.bauspar+h.sonstAus;
     if(fix>0) KV('  Versicherungen/sonstige', eP(fix));
@@ -2607,15 +2586,10 @@ async function generatePdfCore(){
     const name=[val(p+'_anrede'),val(p+'_vorname'),val(p+'_nachname')].filter(Boolean).join(' ');
     KV('Name', name||'-');
     KV('Geburtsdatum', val(p+'_gebdatum')||'-');
-    KV('Geburtsort / -land', (val(p+'_gebort')||'-')+' / '+(val(p+'_gebland')||'-'));
-    KV('Geburtsname', val(p+'_gebname')||'-');
-    const adr=[val(p+'_strasse'),val(p+'_hausnr')].filter(Boolean).join(' ')+', '+[val(p+'_plz'),val(p+'_ort')].filter(Boolean).join(' ');
-    KV('Anschrift', adr.trim()===','?'-':adr);
+    const plzort=[val(p+'_plz'),val(p+'_ort')].filter(Boolean).join(' ');
+    KV('Wohnort (PLZ/Ort)', plzort||'-');
     KV('Wohnhaft seit', val(p+'_wohnseit')||'-');
     KV('Familienstand', val(p+'_familie')||'-');
-    const cn=val(p+'_nat'); const gm={de:'Inland',eu_plus:'EU/Tuerkei/Balkan',drittstaat:'Drittstaat'};
-    KV('Staatsangehoerigkeit', cn?(cn+' ('+gm[natGroup(cn)]+')'):'-');
-    KV('Steuer-ID', val(p+'_steuerid')||'-');
     KV('Telefon / E-Mail', (val(p+'_tel')||'-')+' / '+(val(p+'_email')||'-'));
   }
   function beruf(p, statusSel){
@@ -2889,13 +2863,13 @@ document.querySelectorAll('#step2 input, #step2 select').forEach(el=>el.addEvent
 
 /* ===================== Adminbereich ===================== */
 const ADMIN_FIELDS = {
-  green: {cls:'g', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',1],['lfzMax','Laufzeit max (Mon.)',1],['__head','Haushaltsrechnung'],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['minMiete','Mindestmiete €',10],['verschFaktor','Verschuldung ×Netto',1],['__head','Alter & Grenzen'],['alterMax','Höchstalter',1],['endalterMax','Endalter max',1]], emp:false,
-    crit:'<b>Green:</b> nur energetische Maßnahmen. Haushaltsrechnung mit 40 % Lebenshaltung, HHR-Überschuss ≥ Wert, 20×-Grenze (nur Ratenkredite). Mindesthaltedauer 1 Jahr. Beschäftigung: Arbeiter, Angestellte, Beamte, Rentner (Azubi nur 2. KN). <b>Unterlagen:</b> 2 Gehaltsnachweise, Kontoauszüge 5 Wochen, Renteninfo, Grundbuch, Kostenvoranschlag.'},
-  alt: {cls:'a', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',6],['lfzMax','Laufzeit max (Mon.)',6],['__head','Haushaltsrechnung'],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1]], emp:true,
-    crit:'<b>Modernisierung (Volksbank):</b> Selbständige nach Prüfung. 40 % Lebenshaltung, Eigenmiete voll, HHR-Überschuss ≥ Wert, keine 20×-Grenze. Bundesweit. <b>Unterlagen:</b> Steuerbescheide 2 J., Selbstauskunft + SCHUFA, Grundbuch &lt; 6 Mon., Eigenmiete-Nachweis, Kostenaufstellung.'},
-  bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['__head','Haushaltsrechnung (Mindestbehalt)'],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['hhrMin','HHR-Überschuss min €',10]], emp:true,
+  green: {cls:'g', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',1],['lfzMax','Laufzeit max (Mon.)',1],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['minMiete','Mindestmiete €',10],['verschFaktor','Verschuldung ×Netto',1],['__head','Alter & Grenzen'],['alterMax','Höchstalter',1],['endalterMax','Endalter max',1]], emp:false,
+    crit:'<b>Green:</b> nur energetische Maßnahmen. Mindesthaltedauer 1 Jahr. Beschäftigung: Arbeiter, Angestellte, Beamte, Rentner (Azubi nur 2. KN). <b>Unterlagen:</b> 2 Gehaltsnachweise, Kontoauszüge 5 Wochen, Renteninfo, Grundbuch, Kostenvoranschlag.'},
+  alt: {cls:'a', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',6],['lfzMax','Laufzeit max (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1]], emp:true,
+    crit:'<b>Modernisierung (Volksbank):</b> Selbständige nach Prüfung. Eigenmiete voll, HHR-Überschuss ≥ Wert. Bundesweit. <b>Unterlagen:</b> Steuerbescheide 2 J., Selbstauskunft + SCHUFA, Grundbuch &lt; 6 Mon., Eigenmiete-Nachweis, Kostenaufstellung.'},
+  bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['__head','Haushaltsrechnung (Mindestbehalt)'],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['hhrMin','HHR-Überschuss min €',10],['__head','Zuschläge (optional)'],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10]], emp:true,
     crit:'<b>Blanko BKM („Niederlande"):</b> Favorit für Selbständige (≥ 24 Mon. im Bestand). Mindestbehalt-Modell + 50 %-Belastungsregel. Energetischer Zinsabschlag automatisch. Konstante Rate 13 J 1 M. <b>Unterlagen:</b> Bilanzen/BWA (Selbst.), Steuerbescheide, Kontoauszüge 8 Wochen ab 10k, Grundbuch, Ausweise.'},
-  turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzC10','Constant 10 (Mon.)',1],['lfzC15','Constant 15 (Mon.)',1],['__head','Haushaltsrechnung'],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['__head','Alter'],['alterMax','Höchstalter',1]], emp:true,
+  turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzC10','Constant 10 (Mon.)',1],['lfzC15','Constant 15 (Mon.)',1],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['__head','Alter'],['alterMax','Höchstalter',1]], emp:true,
     crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
 };
 function renderAdmin(){
@@ -2903,8 +2877,16 @@ function renderAdmin(){
   ['green','alt','bkm','turbo'].forEach(prod=>{
     const spec=ADMIN_FIELDS[prod], c=CFG[prod];
     html+='<div class="admincol '+spec.cls+'"><h3>'+c.name+'</h3>';
-    spec.keys.forEach(([k,lbl,step])=>{
-      if(k==='__head'){ html+='<div class="ahead">'+lbl+'</div>'; return; }
+    spec.keys.forEach(entry=>{
+      const k=entry[0];
+      if(k==='__head'){ html+='<div class="ahead">'+entry[1]+'</div>'; return; }
+      if(k==='__select'){
+        const key=entry[1], lbl=entry[2], opts=entry[3]||[];
+        let o=''; opts.forEach(([v,t])=>{ o+='<option value="'+v+'"'+(((c[key]||'')===v)?' selected':'')+'>'+t+'</option>'; });
+        html+='<div class="af"><label>'+lbl+'</label><select data-prod="'+prod+'" data-key="'+key+'">'+o+'</select></div>';
+        return;
+      }
+      const lbl=entry[1], step=entry[2];
       html+='<div class="af"><label>'+lbl+'</label><input type="number" step="'+step+'" data-prod="'+prod+'" data-key="'+k+'" value="'+(c[k]!=null?c[k]:'')+'"></div>';
     });
     if(spec.emp){
@@ -2919,6 +2901,7 @@ function renderAdmin(){
 }
 function readAdminForm(){
   document.querySelectorAll('#adminBody input[data-key]').forEach(el=>{ const p=el.dataset.prod,k=el.dataset.key; CFG[p][k]=(+el.value); });
+  document.querySelectorAll('#adminBody select[data-key]').forEach(el=>{ const p=el.dataset.prod,k=el.dataset.key; CFG[p][k]=el.value; });
   ['alt','bkm','turbo'].forEach(prod=>{ const arr=[]; document.querySelectorAll('#adminBody input[data-emp][data-prod="'+prod+'"]').forEach(el=>{ if(el.checked) arr.push(el.dataset.emp); }); CFG[prod].allowed=arr; });
 }
 /* ====== Admin-Code (6-stellige PIN) ====== */
