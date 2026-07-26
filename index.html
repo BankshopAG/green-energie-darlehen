@@ -573,6 +573,8 @@
           <tr><td>Monatsrate</td><td id="altRate">–</td></tr>
           <tr class="total"><td>Max. mögliche Summe</td><td id="altMax">–</td></tr>
         </table>
+        <div class="subhead" style="border-color:var(--altborder)">Haushaltsrechnung</div>
+        <table class="detail" id="altHHR"></table>
         <div class="altnote" id="altNote"></div>
       </div>
 
@@ -1969,6 +1971,7 @@ function renderAltPanel(alt, reason){
   $('altLfzD').textContent=alt.lfz+' Monate';
   $('altRate').textContent=euro2(alt.rate);
   $('altMax').textContent=euro(alt.maxAlt);
+  renderHHRalt('altHHR', alt, alt.rate);
   $('altNote').innerHTML='Andere Unterlagen erforderlich (u. a. Einkommensteuerbescheide der letzten 2 Jahre, unterschriebene Selbstauskunft inkl. SCHUFA-Einverständnis, Grundbuchauszug &lt; 6 Monate, Nachweis Eigenmiete). '
     +'Bundesweit verfügbar (Sondervereinbarung, keine PLZ-Begrenzung). Selbständige/Freiberufler nach gesonderter Prüfung. Legitimation per PostIdent oder IDnow.';
 }
