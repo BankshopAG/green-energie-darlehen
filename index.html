@@ -494,7 +494,8 @@
 
       <div class="card">
         <h2>🔧 Geplante Modernisierungsmaßnahme</h2>
-        <p class="sub">Mindestens eine förderfähige Maßnahme auswählen.</p>
+        <p class="sub">Mindestens eine Maßnahme auswählen. <b>Energetische</b> Maßnahmen ermöglichen das <b>Green Energie Darlehen</b> (und den −0,90 % Zinsabschlag beim Blanko-Darlehen). <b>Allgemeine</b> Modernisierung ist über Modernisierungs-, Blanko- oder Wohndarlehen möglich.</p>
+        <div class="subhead" style="border:none;padding-top:0">Energetische Maßnahmen <span class="hint">für Green Energie Darlehen</span></div>
         <div class="vorhaben" id="vorhabenWrap">
           <label><input type="checkbox" id="vorh_pv" checked><span>Photovoltaikanlage</span></label>
           <label><input type="checkbox" id="vorh_glas"><span>Wärmeschutzverglasung inkl. Austausch von Eingangs- und Kellertüren</span></label>
@@ -503,6 +504,18 @@
           <label><input type="checkbox" id="vorh_solar"><span>Solarthermie zur Optimierung bestehender Anlagen (Warmwasser)</span></label>
           <label><input type="checkbox" id="vorh_erd"><span>Wärmebereitstellung durch Erdwärme</span></label>
           <label><input type="checkbox" id="vorh_wp"><span>Wärmepumpe</span></label>
+        </div>
+        <div class="subhead">Weitere Modernisierung <span class="hint">nicht energetisch · für Modernisierungs-, Blanko- &amp; Wohndarlehen</span></div>
+        <div class="vorhaben" id="modernWrap">
+          <label><input type="checkbox" id="mod_dach"><span>Dacheindeckung / Dachsanierung</span></label>
+          <label><input type="checkbox" id="mod_fenster"><span>Fenster &amp; Türen (Austausch)</span></label>
+          <label><input type="checkbox" id="mod_fassade"><span>Fassade / Putz / Anstrich</span></label>
+          <label><input type="checkbox" id="mod_bad"><span>Bad- / Sanitärsanierung</span></label>
+          <label><input type="checkbox" id="mod_innen"><span>Innenausbau / Renovierung</span></label>
+          <label><input type="checkbox" id="mod_boden"><span>Bodenbeläge</span></label>
+          <label><input type="checkbox" id="mod_elektro"><span>Elektroinstallation</span></label>
+          <label><input type="checkbox" id="mod_aussen"><span>Außenanlagen / Garten / Zufahrt</span></label>
+          <label><input type="checkbox" id="mod_sonst"><span>Sonstige Modernisierung / Renovierung</span></label>
         </div>
       </div>
 
@@ -1161,7 +1174,7 @@
       </div>
       <div class="check">
         <input type="checkbox" id="confirmZweck">
-        <label style="margin:0">Ich bestätige, dass das Darlehen ausschließlich für die angegebene energetische Modernisierungsmaßnahme verwendet wird.</label>
+        <label style="margin:0">Ich bestätige, dass das Darlehen ausschließlich für die angegebene Modernisierungsmaßnahme verwendet wird.</label>
       </div>
       <div class="row" style="margin-top:8px">
         <div class="field"><label>Ort</label><input type="text" id="sigOrt"></div>
@@ -1332,6 +1345,18 @@ const VORHABEN = [
   ['vorh_erd','Wärmebereitstellung durch Erdwärme'],
   ['vorh_wp','Wärmepumpe']
 ];
+// Nicht-energetische Modernisierung (für Modernisierungs-, Blanko- & Wohndarlehen)
+const MODERN = [
+  ['mod_dach','Dacheindeckung / Dachsanierung'],
+  ['mod_fenster','Fenster & Türen (Austausch)'],
+  ['mod_fassade','Fassade / Putz / Anstrich'],
+  ['mod_bad','Bad- / Sanitärsanierung'],
+  ['mod_innen','Innenausbau / Renovierung'],
+  ['mod_boden','Bodenbeläge'],
+  ['mod_elektro','Elektroinstallation'],
+  ['mod_aussen','Außenanlagen / Garten / Zufahrt'],
+  ['mod_sonst','Sonstige Modernisierung / Renovierung']
+];
 
 // Beschäftigungsarten: erlaubt Arbeiter, Angestellte, Beamte, Rentner. Azubi nur KN2. Rest KO.
 const BERUFE = [
@@ -1459,7 +1484,10 @@ function amortSchedule(P, zinsPa, m){
     rest=rest-t; if(Math.abs(rest)<0.005) rest=0; rows.push({m:k, rate:(k===m?z+t:rate), z, t, rest:Math.max(0,rest)}); }
   return rows;
 }
-function selectedVorhaben(){ return VORHABEN.filter(([id])=>chk(id)).map(([,t])=>t); }
+function selectedVorhaben(){ return VORHABEN.filter(([id])=>chk(id)).map(([,t])=>t); }               // energetische Maßnahmen
+function selectedModern(){ return MODERN.filter(([id])=>chk(id)).map(([,t])=>t); }                    // allgemeine Modernisierung
+function allMassnahmen(){ return selectedVorhaben().concat(selectedModern()); }                       // alle gewählten Maßnahmen
+function hasMassnahme(){ return selectedVorhaben().length>0 || selectedModern().length>0; }
 
 /* ====== Verbindlichkeiten (dynamisch, Schritt 2) ====== */
 const VB_TYPEN=['Ratenkredit','Dispositionskredit','Kreditkarte','Privates Leasing','Sonstige'];
@@ -1589,7 +1617,7 @@ function ruleCheck(h, wunsch, lfz){
   else if(eg.monate<MINDESTHALTE_MON){ errs.push('Mindesthaltedauer der Immobilie nicht erfüllt – Eigentum muss mind. 1 Jahr bestehen (aktuell '+eg.monate+' Monate).'); machbar=false; }
 
   // Vorhaben
-  if(selectedVorhaben().length===0){ errs.push('Bitte mindestens eine förderfähige Modernisierungsmaßnahme auswählen.'); machbar=false; }
+  if(selectedVorhaben().length===0){ errs.push(hasMassnahme()?'Für das Green Energie Darlehen ist eine energetische Maßnahme nötig – ohne diese kommen Modernisierungs-, Blanko- oder Wohndarlehen infrage.':'Bitte mindestens eine Modernisierungsmaßnahme auswählen.'); machbar=false; }
 
   // Rücklastschriften / Inkasso / Pfändung (Schritt 2)
   if(val('ruecklast')==='ja'){ errs.push('Rücklastschriften mangels Deckung vorhanden – nicht finanzierbar.'); machbar=false; }
@@ -1632,7 +1660,7 @@ function altEval(){
   if(!ALT_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 im Alternativprodukt nicht zulässig.'); }
   if(zweiter && !ALT_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 im Alternativprodukt nicht zulässig.'); }
   if(val('wohnart')==='mietfrei'){ ok=false; }
-  if(selectedVorhaben().length===0){ ok=false; }
+  if(!hasMassnahme()){ ok=false; }
   if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
   if(ueberschussAlt < ALT_HHR_MIN){ ok=false; }
   const inRange = wunsch>=ALT_MIN && wunsch<=ALT_MAX;
@@ -1677,7 +1705,7 @@ function bkmEval(){
   if(!BKM_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 beim Blanko-Darlehen nicht zulässig.'); }
   if(zweiter && !BKM_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 beim Blanko-Darlehen nicht zulässig.'); }
   if(val('wohnart')==='mietfrei'){ ok=false; }
-  if(selectedVorhaben().length===0){ ok=false; }
+  if(!hasMassnahme()){ ok=false; }
   if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
   if(!regel50ok){ ok=false; gruende.push('50 %-Regel verletzt: Miete + Kredite + Leasing ('+euro(belastungen)+') über 50 % der Nettoeinkünfte ('+euro(grenze50)+').'); }
   if(verfRate<=0){ ok=false; }
@@ -1707,7 +1735,7 @@ function turboEval(){
   if(zweiter && !TURBO_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 beim Wohndarlehen Turbo nicht zulässig.'); }
   if(val('statusKN1')==='selbst' || (zweiter && val('statusKN2')==='selbst')){ ok=false; }
   if(val('wohnart')==='mietfrei'){ ok=false; }
-  if(selectedVorhaben().length===0){ ok=false; }
+  if(!hasMassnahme()){ ok=false; }
   if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
   // Alter: Beantragung vor Vollendung des 60. Lebensjahres (alle DN)
   if(n('alterKN1')>=TURBO_MAX_ALTER || (zweiter && n('alterKN2')>=TURBO_MAX_ALTER)){ ok=false; gruende.push('Beantragung nur vor Vollendung des 60. Lebensjahres möglich.'); }
@@ -1902,7 +1930,7 @@ function calcQuick(){
   lastSchedule.forEach(r=>{ tb.insertAdjacentHTML('beforeend',
     '<tr><td>'+r.m+'</td><td>'+num2(r.rate)+'</td><td>'+num2(r.z)+'</td><td>'+num2(r.t)+'</td><td>'+num2(r.rest)+'</td></tr>'); });
 
-  lastCalc={zins,eff,lfz,wunsch,rate,gesamt,maxFin,status,machbar,alterEnde:rc.alterEnde,vorhaben:selectedVorhaben()};
+  lastCalc={zins,eff,lfz,wunsch,rate,gesamt,maxFin,status,machbar,alterEnde:rc.alterEnde,vorhaben:allMassnahmen()};
 }
 
 function renderHHR(tableId, h, rate, maxFin){
@@ -2086,7 +2114,7 @@ function fillStep2FromQC(){
   if(!n('ob_darlehenRest') && n('qc_immoRest')) $('ob_darlehenRest').value=val('qc_immoRest');
   $('ob_nutzung').value={eigen:'Eigengenutzt',vermietet:'Vermietet',beides:'Teilweise vermietet'}[val('objNutzung')]||'';
   $('ob_mietkalt').value=val('mietkalt');
-  $('ob_vorhaben').value=selectedVorhaben().join(' · ')||'—';
+  $('ob_vorhaben').value=allMassnahmen().join(' · ')||'—';
   updateKN2AddrUI();
   updateObjektAddrUI();
   renderVB();
@@ -2576,7 +2604,7 @@ async function generatePdfCore(){
   }
 
   H('Geplante Modernisierungsmassnahme(n)');
-  const vorh=selectedVorhaben();
+  const vorh=allMassnahmen();
   if(vorh.length){ vorh.forEach(v=>T('- '+v, dark, 9)); } else T('- keine Auswahl', grey, 9);
   gap(4);
   KV('Kostenvoranschlag / Gesamtkosten', eP(n('ob_kosten')));
