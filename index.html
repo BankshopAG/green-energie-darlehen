@@ -2844,7 +2844,7 @@ $('antragTyp').addEventListener('change',()=>calcQuick());
 // Bedingte Felder sicher schalten (auch falls 'input' bei <select> nicht feuert)
 $('wohnart').addEventListener('change',()=>{ $('mieteWrap').classList.toggle('hidden', $('wohnart').value!=='miete'); calcQuick(); });
 $('objNutzung').addEventListener('change',()=>{ $('mietkaltWrap').classList.toggle('hidden', !['vermietet','beides'].includes($('objNutzung').value)); calcQuick(); });
-$('toStep2').addEventListener('click',()=>{ if(!(greenQC || activeProduct==='alt'))return; fillStep2FromQC(); showStep(2); calcFinal(); });
+$('toStep2').addEventListener('click',()=>{ if($('toStep2').disabled) return; fillStep2FromQC(); showStep(2); calcFinal(); });
 // Zurück zum Green Energie Darlehen: Wunschsumme in den Green-Rahmen bringen
 $('backToGreen').addEventListener('click',()=>{
   manualProduct=null;
