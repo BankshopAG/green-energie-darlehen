@@ -820,8 +820,8 @@
             </div>
             <div class="check" style="margin:2px 0 8px"><input type="checkbox" id="ob_wieKN1" checked><label style="margin:0">Objekt = Wohnanschrift 1. KN</label></div>
             <div class="row">
-              <div class="field"><label>Wert der Immobilie (€)</label><input type="number" id="ob_wert" value="250000"></div>
-              <div class="field"><label>Wohnfläche (m²)</label><input type="number" id="ob_flaeche" value="140"></div>
+              <div class="field"><label>Wert der Immobilie (€)</label><input type="number" id="ob_wert" value="" min="0"></div>
+              <div class="field"><label>Wohnfläche (m²)</label><input type="number" id="ob_flaeche" value="" min="0"></div>
             </div>
           </div>
           <div>
@@ -2108,6 +2108,7 @@ function fillStep2FromQC(){
   $('ob_eigentumSeit').value=val('eigentumSeit');
   if(!n('ob_darlehenRate') && n('qc_immoRate')) $('ob_darlehenRate').value=val('qc_immoRate');
   if(!n('ob_darlehenRest') && n('qc_immoRest')) $('ob_darlehenRest').value=val('qc_immoRest');
+  if(!n('ob_flaeche') && n('hhWohnflaeche')>0) $('ob_flaeche').value=n('hhWohnflaeche');   // Wohnfläche aus Quick-Check übernehmen, falls dort erfasst
   $('ob_nutzung').value={eigen:'Eigengenutzt',vermietet:'Vermietet',beides:'Teilweise vermietet'}[val('objNutzung')]||'';
   $('ob_mietkalt').value=val('mietkalt');
   $('ob_vorhaben').value=allMassnahmen().join(' · ')||'—';
