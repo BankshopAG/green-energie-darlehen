@@ -545,7 +545,16 @@
             <div class="field"><label>Einspeisevergütung (ct/kWh)</label><input type="number" id="en_verg" value="" step="0.1" min="0"></div>
           </div>
         </div>
-        <div class="field"><label>Sonstige Stromeinsparung (kWh/Jahr) <span class="hint">z. B. Wärmepumpe/Dämmung – optional</span></label><input type="number" id="en_sonst" value="" min="0"></div>
+        <div class="field"><label>Sonstige Stromeinsparung (kWh/Jahr) <span class="hint">z. B. Dämmung – optional</span></label><input type="number" id="en_sonst" value="" min="0"></div>
+        <div id="energieHeizWrap" class="hidden">
+          <div class="subhead">Heizung / Wärmepumpe – Kostenvergleich</div>
+          <div class="row">
+            <div class="field"><label>Aktuelle Heizkosten (€/Monat) <span class="hint">z. B. Gas/Öl</span></label><input type="number" id="en_heizIst" value="" min="0"></div>
+            <div class="field"><label>Neue Heizkosten Wärmepumpe (€/Monat) <span class="hint">geschätzt</span></label><input type="number" id="en_heizNeu" value="" min="0"></div>
+          </div>
+        </div>
+        <div class="subhead">Staatliche Förderung</div>
+        <div class="field"><label>Zuschuss / Förderung (€) <span class="hint">wird als Sofort-Sondertilgung gerechnet → senkt die Rate</span></label><input type="number" id="en_zuschuss" value="" min="0"></div>
         <div id="en_result" style="margin-top:10px;padding:11px 13px;border-radius:10px;background:var(--brandsoft);border:1px solid var(--line);font-weight:600;color:var(--brandink);line-height:1.5"></div>
       </div>
 
@@ -1290,7 +1299,7 @@ let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // K
 let activeProduct = 'green';                    // 'green' | 'alt' | 'bkm' | 'turbo'
 let manualProduct = null;                       // vom Nutzer per Kachel gewähltes Produkt (weiche Wahl) oder null = Automatik
 let productFeasible = {green:false, alt:false, bkm:false, turbo:false};   // Machbarkeit je Produkt (für Farbwürfel-Ausgrauung)
-let activeRate = 0;                                                       // Monatsrate des aktiven Produkts (für Energie-Netto-Rechnung)
+let activeRate = 0, activeZins = 0, activeLfz = 0;                        // aktives Produkt: Rate/Zins/Laufzeit (für Energie-Netto- & Förder-Rechnung)
 const PRODUCT_LABEL = {green:'Green Energie Darlehen', alt:'Modernisierungs-Privatdarlehen', bkm:'Blanko-Darlehen (BKM)', turbo:'Wohndarlehen Turbo'};
 
 /* ===================== Zentrale Konfiguration (Adminbereich) ===================== */
@@ -1305,7 +1314,7 @@ const DEFAULT_CFG = {
   turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
     allowed:['angestellte','arbeiter','beamte','rentner'] },
   // Produktübergreifende Energie-/Einspeise-Voreinstellungen (Richtwerte, EEG-abhängig – im Admin & Front änderbar)
-  energie: { strompreis:0.30, ertragProKwp:950, eigenquote:30, verguetungTeil:8.0, verguetungVoll:12.6 }
+  energie: { strompreis:0.30, ertragProKwp:950, eigenquote:30, verguetungTeil:8.0, verguetungVoll:12.6, zuschuss:0 }
 };
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
 
@@ -1366,8 +1375,9 @@ function computeEnergie(){
     else { const eigen=(n('en_eigen')>0?n('en_eigen'):+e.eigenquote)/100; pvJahr = kwh*eigen*strompreis + kwh*(1-eigen)*(verg/100); }
   }
   const sonstJahr = n('en_sonst')*strompreis;
-  const jahr = pvJahr + sonstJahr;
-  return {jahr, monat:jahr/12, hasPV, pvJahr, sonstJahr};
+  const heizErspMonat = Math.max(0, n('en_heizIst') - n('en_heizNeu'));   // €/Monat (Ist − Neu)
+  const jahr = pvJahr + sonstJahr + heizErspMonat*12;
+  return {jahr, monat:jahr/12, hasPV, pvJahr, sonstJahr, heizErspMonat};
 }
 function updateEnergie(){
   const card=$('energieCard'); if(!card) return;
@@ -1376,19 +1386,29 @@ function updateEnergie(){
   if(!showCard) return;
   const e=CFG.energie;
   const pv=chk('vorh_pv'); $('energiePvWrap').classList.toggle('hidden', !pv);
+  const heiz=chk('vorh_wp')||chk('vorh_heiz'); const hw=$('energieHeizWrap'); if(hw) hw.classList.toggle('hidden', !heiz);
   const teil = val('en_modus')!=='voll';
   const ew=$('en_eigenWrap'); if(ew) ew.classList.toggle('hidden', !teil);
   // Admin-Voreinstellungen füllen, solange das Feld leer ist (im Front überschreibbar)
   if(!(n('en_strompreis')>0) && $('en_strompreis')) $('en_strompreis').value=e.strompreis;
   if(!(n('en_eigen')>0) && $('en_eigen')) $('en_eigen').value=e.eigenquote;
   if(!(n('en_verg')>0) && $('en_verg')) $('en_verg').value=(val('en_modus')==='voll'?e.verguetungVoll:e.verguetungTeil);
+  if(!(n('en_zuschuss')>0) && $('en_zuschuss') && +e.zuschuss>0) $('en_zuschuss').value=e.zuschuss;
   const r=computeEnergie(); const box=$('en_result'); if(!box) return;
-  if(r.jahr>0){
-    let html='💡 <b>Geschätzter Energie-Vorteil: ca. '+euro2(r.monat)+' / Monat</b> (rund '+euro(Math.round(r.jahr))+' / Jahr).';
-    if(activeRate>0){ const netto=activeRate-r.monat;
-      html+='<br>Darlehensrate '+euro2(activeRate)+' − Energie-Vorteil '+euro2(r.monat)+' = <b>effektive Netto-Belastung ca. '+euro2(netto)+' / Monat</b>'+(netto<0?' – rechnerischer Überschuss!':'')+'.'; }
+  const zuschuss=n('en_zuschuss');
+  const rateRelief = (zuschuss>0 && activeZins>0 && activeLfz>0) ? annuitaet(zuschuss, activeZins, activeLfz) : 0;
+  if(r.jahr>0 || rateRelief>0){
+    let html='';
+    if(r.monat>0) html+='💡 <b>Geschätzter Energie-/Kosten-Vorteil: ca. '+euro2(r.monat)+' / Monat</b> (rund '+euro(Math.round(r.jahr))+' / Jahr).';
+    if(r.heizErspMonat>0) html+=(html?'<br>':'')+'· davon Heizkosten-Ersparnis (Wärmepumpe): '+euro2(r.heizErspMonat)+' / Monat.';
+    if(rateRelief>0) html+=(html?'<br>':'')+'🏛️ Förderung '+euro(zuschuss)+' als Sofort-Sondertilgung → Rate-Entlastung ca. '+euro2(rateRelief)+' / Monat.';
+    if(activeRate>0){
+      const reducedRate=Math.max(0, activeRate-rateRelief);
+      const netto=reducedRate-r.monat;
+      html+='<br>Rate '+euro2(activeRate)+(rateRelief>0?(' − Förderung '+euro2(rateRelief)):'')+(r.monat>0?(' − Vorteil '+euro2(r.monat)):'')+' = <b>effektive Netto-Belastung ca. '+euro2(netto)+' / Monat</b>'+(netto<0?' – rechnerischer Überschuss!':'')+'.';
+    }
     box.innerHTML=html;
-  } else { box.innerHTML='Anlagenleistung/Ertrag oder eine Stromeinsparung eingeben, um den monatlichen Vorteil zu sehen.'; }
+  } else { box.innerHTML='PV-Ertrag, Heizkosten-Vergleich, Stromeinsparung oder Förderung eingeben, um den monatlichen Vorteil zu sehen.'; }
 }
 function updateProdTiles(){
   document.querySelectorAll('#prodTiles .ptile').forEach(el=>{
@@ -1927,6 +1947,8 @@ function calcQuick(){
   setProductTheme(activeProduct);
   updateProdTiles();
   activeRate = activeProduct==='green'?rate:(activeProduct==='alt'?(alt?alt.rate:0):(activeProduct==='bkm'?(bkm?bkm.rate:0):(turbo?turbo.rate:0)));
+  activeZins = activeProduct==='green'?zins:(activeProduct==='alt'?(alt?alt.zins:0):(activeProduct==='bkm'?(bkm?bkm.zins:0):(turbo?turbo.zins:0)));
+  activeLfz  = activeProduct==='green'?lfz:(activeProduct==='alt'?(alt?alt.lfz:0):(activeProduct==='bkm'?(bkm?bkm.lfz:0):(turbo?turbo.lfz:0)));
   updateEnergie();
 
   const bar=$('resultbar'), rbt=$('rbText'); bar.className='resultbar';
@@ -2669,8 +2691,10 @@ async function generatePdfCore(){
   gap(6);
 
   const en=computeEnergie();
-  if(en.jahr>0){
-    H('Energie-Ersparnis & Einspeisung');
+  const zuschussP=n('en_zuschuss');
+  const rateReliefP=(zuschussP>0 && zins>0 && lfz>0)?annuitaet(zuschussP,zins,lfz):0;
+  if(en.jahr>0 || rateReliefP>0){
+    H('Energie-Ersparnis, Heizung & Foerderung');
     if(en.hasPV){
       const eC=CFG.energie; const kwh=n('en_kwh')>0?n('en_kwh'):n('en_kwp')*(+eC.ertragProKwp);
       if(n('en_kwp')>0) KV('PV-Anlagenleistung', num2(n('en_kwp'))+' kWp');
@@ -2679,8 +2703,10 @@ async function generatePdfCore(){
       KV('Strompreis / Einspeiseverguetung', num2(n('en_strompreis')>0?n('en_strompreis'):eC.strompreis)+' EUR/kWh / '+num2(n('en_verg')>0?n('en_verg'):(val('en_modus')==='voll'?eC.verguetungVoll:eC.verguetungTeil))+' ct/kWh');
     }
     if(en.sonstJahr>0) KV('Sonstige Stromeinsparung', Math.round(n('en_sonst'))+' kWh/Jahr');
-    KV('Energie-Vorteil', eP(en.monat)+' / Monat  (rund '+eP(en.jahr)+' / Jahr)');
-    KV('Effektive Netto-Belastung', eP(rate-en.monat)+' / Monat  (Rate '+eP(rate)+' - Vorteil '+eP(en.monat)+')');
+    if(en.heizErspMonat>0) KV('Heizkosten Ist / Neu (WP)', eP(n('en_heizIst'))+' / '+eP(n('en_heizNeu'))+' pro Monat  -> Ersparnis '+eP(en.heizErspMonat));
+    if(en.monat>0) KV('Energie-/Kosten-Vorteil', eP(en.monat)+' / Monat  (rund '+eP(en.jahr)+' / Jahr)');
+    if(rateReliefP>0) KV('Foerderung (Sofort-Sondertilgung)', eP(zuschussP)+'  -> Rate-Entlastung ca. '+eP(rateReliefP)+' / Monat');
+    KV('Effektive Netto-Belastung', eP(Math.max(0,rate-rateReliefP)-en.monat)+' / Monat');
     gap(6);
   }
 
@@ -3010,8 +3036,9 @@ $('vbList').addEventListener('change',e=>{ const t=e.target; if(t.dataset && t.d
 $('vbList').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-del]'); if(b){ VB.splice(+b.dataset.del,1); renderVB(); syncVB(); } });
 
 document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',calcQuick));
-// Energie: Jahresertrag automatisch aus kWp; Vergütung bei Wechsel des Einspeise-Modells neu vorbelegen
-if($('en_kwp')) $('en_kwp').addEventListener('input',()=>{ if($('en_kwh')) $('en_kwh').value=Math.round(n('en_kwp')*(+CFG.energie.ertragProKwp)); updateEnergie(); });
+// Energie: Jahresertrag automatisch aus kWp – aber nur solange kWh nicht manuell überschrieben wurde
+if($('en_kwh')) $('en_kwh').addEventListener('input',()=>{ $('en_kwh').dataset.manual = $('en_kwh').value.trim()?'1':''; });
+if($('en_kwp')) $('en_kwp').addEventListener('input',()=>{ const kh=$('en_kwh'); if(kh && !kh.dataset.manual) kh.value=Math.round(n('en_kwp')*(+CFG.energie.ertragProKwp)); updateEnergie(); });
 if($('en_modus')) $('en_modus').addEventListener('change',()=>{ if($('en_verg')) $('en_verg').value=''; updateEnergie(); });
 document.querySelectorAll('#step2 input, #step2 select').forEach(el=>el.addEventListener('input',()=>{ el.classList.remove('invalid'); calcFinal(); }));
 
@@ -3063,6 +3090,7 @@ function renderAdminEnergie(){
     + f('eigenquote','Eigenverbrauch %',1)
     + f('verguetungTeil','Einspeisung Teil ct/kWh',0.1)
     + f('verguetungVoll','Einspeisung Voll ct/kWh',0.1)
+    + f('zuschuss','Förderung Standard €',10)
     + '</div>';
 }
 function readAdminForm(){
