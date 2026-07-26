@@ -220,6 +220,13 @@
   @media(max-width:900px){#adminEnergie .enrow{grid-template-columns:1fr 1fr;}}
   #adminEnergie .af label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
   #adminEnergie .af input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff;box-sizing:border-box;}
+  #adminStats{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb;}
+  #adminStats h3{margin:0 0 8px;font-size:13px;color:#17233a;}
+  #adminStats .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media(max-width:700px){#adminStats .statgrid{grid-template-columns:1fr 1fr;}}
+  #adminStats .statgrid > div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;text-align:center;}
+  #adminStats .statgrid b{display:block;font-size:16px;color:var(--brandink);}
+  #adminStats .statgrid span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
   @media(max-width:1000px){.admincols{grid-template-columns:1fr 1fr;}}
   @media(max-width:560px){.admincols{grid-template-columns:1fr;}}
   .admincol{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafcfb;}
@@ -319,6 +326,12 @@
     <p class="asub">Zinsvorgaben und Grenzen anpassen – die Änderungen wirken sofort im Rechner und werden lokal gespeichert (bis zum nächsten Mal). „Auf Standard zurücksetzen" stellt die Werksvorgaben wieder her.</p>
     <div class="admincols" id="adminBody"></div>
     <div id="adminEnergie"></div>
+    <div id="adminStats"></div>
+    <div class="adminbtns" style="margin-top:8px">
+      <button class="ghost" id="statExportCsv" type="button">📊 Auswertung als CSV</button>
+      <button class="ghost" id="statExportJson" type="button">Als JSON</button>
+      <button class="ghost" id="statClear" type="button">Log leeren</button>
+    </div>
     <div class="adminbtns">
       <button class="cta green" id="adminApply">Speichern &amp; Anwenden</button>
       <button class="ghost" id="adminReset">Auf Standard zurücksetzen</button>
@@ -538,14 +551,16 @@
           <div class="row">
             <div class="field"><label>Einspeise-Modell</label>
               <select id="en_modus"><option value="teil">Teileinspeisung (Eigenverbrauch + Überschuss)</option><option value="voll">Volleinspeisung</option></select></div>
-            <div class="field" id="en_eigenWrap"><label>Eigenverbrauch (%)</label><input type="number" id="en_eigen" value="" min="0" max="100"></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>Strompreis (€/kWh)</label><input type="number" id="en_strompreis" value="" step="0.01" min="0"></div>
             <div class="field"><label>Einspeisevergütung (ct/kWh)</label><input type="number" id="en_verg" value="" step="0.1" min="0"></div>
           </div>
+          <div class="field" id="en_eigenWrap"><label>Eigenverbrauch (%)</label><input type="number" id="en_eigen" value="" min="0" max="100"></div>
         </div>
-        <div class="field"><label>Sonstige Stromeinsparung (kWh/Jahr) <span class="hint">z. B. Dämmung – optional</span></label><input type="number" id="en_sonst" value="" min="0"></div>
+        <div class="subhead">Stromersparnis</div>
+        <div class="row">
+          <div class="field"><label>Strompreis (€/kWh) <span class="hint">Basis für Eigenverbrauch &amp; Einsparung · Admin-Standard</span></label><input type="number" id="en_strompreis" value="" step="0.01" min="0"></div>
+          <div class="field"><label>Sonstige Stromeinsparung (kWh/Jahr) <span class="hint">z. B. Dämmung – anpassbar</span></label><input type="number" id="en_sonst" value="" min="0"></div>
+        </div>
+        <div class="hint" id="en_sonstCalc" style="margin-top:2px"></div>
         <div id="energieHeizWrap" class="hidden">
           <div class="subhead">Heizung / Wärmepumpe – Kostenvergleich</div>
           <div class="row">
@@ -1394,6 +1409,10 @@ function updateEnergie(){
   if(!(n('en_eigen')>0) && $('en_eigen')) $('en_eigen').value=e.eigenquote;
   if(!(n('en_verg')>0) && $('en_verg')) $('en_verg').value=(val('en_modus')==='voll'?e.verguetungVoll:e.verguetungTeil);
   if(!(n('en_zuschuss')>0) && $('en_zuschuss') && +e.zuschuss>0) $('en_zuschuss').value=e.zuschuss;
+  // Rechenweg der sonstigen Stromeinsparung sichtbar machen
+  const spNow = n('en_strompreis')>0 ? n('en_strompreis') : +e.strompreis;
+  const sc=$('en_sonstCalc');
+  if(sc){ sc.textContent = n('en_sonst')>0 ? ('Rechenweg: '+Math.round(n('en_sonst'))+' kWh × '+num2(spNow)+' €/kWh = '+euro(Math.round(n('en_sonst')*spNow))+' / Jahr (≈ '+euro2(n('en_sonst')*spNow/12)+' / Monat).') : ''; }
   const r=computeEnergie(); const box=$('en_result'); if(!box) return;
   const zuschuss=n('en_zuschuss');
   const rateRelief = (zuschuss>0 && activeZins>0 && activeLfz>0) ? annuitaet(zuschuss, activeZins, activeLfz) : 0;
@@ -1410,6 +1429,33 @@ function updateEnergie(){
     box.innerHTML=html;
   } else { box.innerHTML='PV-Ertrag, Heizkosten-Vergleich, Stromeinsparung oder Förderung eingeben, um den monatlichen Vorteil zu sehen.'; }
 }
+
+/* ====== Auswertung: Berechnungen protokollieren (lokal, für spätere KI-Analyse) ====== */
+const LOG_KEY='darlehenLog'; const LOG_MAX=3000;
+let _logTimer=null, _userTouched=false, _lastQuickSig='';
+function getLog(){ try{ return JSON.parse(localStorage.getItem(LOG_KEY)||'[]'); }catch(e){ return []; } }
+function saveLog(a){ try{ localStorage.setItem(LOG_KEY, JSON.stringify(a)); }catch(e){} }
+function logCalc(ev){
+  try{
+    const en=computeEnergie(); const zweiter=val('antragTyp')==='2';
+    const entry={
+      t:new Date().toISOString(), ev,
+      prod:activeProduct, machbar:!!productFeasible[activeProduct],
+      wunsch:n('wunsch'), zins:+(+activeZins).toFixed(2), lfz:activeLfz, rate:Math.round(activeRate),
+      antragTyp:val('antragTyp'), netto:n('nettoKN1')+(zweiter?n('nettoKN2'):0),
+      alter1:n('alterKN1'), alter2:zweiter?n('alterKN2'):0, kinder:n('kinderAnz'),
+      statusKN1:val('statusKN1'), statusKN2:zweiter?val('statusKN2'):'', wohnart:val('wohnart'), plz:val('p1_plz')||'',
+      massnahmenEnerg:selectedVorhaben().length, massnahmenModern:selectedModern().length, pv:chk('vorh_pv'),
+      feasG:!!productFeasible.green, feasA:!!productFeasible.alt, feasB:!!productFeasible.bkm, feasT:!!productFeasible.turbo,
+      energieVorteilMon:Math.round(en.monat||0), zuschuss:n('en_zuschuss'),
+      berater:(val('beraterName')||'')
+    };
+    if(ev==='quick'){ const sig=[entry.prod,entry.wunsch,entry.lfz,entry.zins,entry.netto,entry.massnahmenEnerg,entry.massnahmenModern].join('|'); if(sig===_lastQuickSig) return; _lastQuickSig=sig; }
+    const a=getLog(); a.push(entry); if(a.length>LOG_MAX) a.splice(0,a.length-LOG_MAX); saveLog(a);
+    if($('adminOverlay') && !$('adminOverlay').classList.contains('hidden')) renderAdminStats();
+  }catch(e){}
+}
+function scheduleQuickLog(){ if(!_userTouched) return; clearTimeout(_logTimer); _logTimer=setTimeout(()=>logCalc('quick'), 2000); }
 function updateProdTiles(){
   document.querySelectorAll('#prodTiles .ptile').forEach(el=>{
     const p=el.dataset.prod;
@@ -1950,6 +1996,7 @@ function calcQuick(){
   activeZins = activeProduct==='green'?zins:(activeProduct==='alt'?(alt?alt.zins:0):(activeProduct==='bkm'?(bkm?bkm.zins:0):(turbo?turbo.zins:0)));
   activeLfz  = activeProduct==='green'?lfz:(activeProduct==='alt'?(alt?alt.lfz:0):(activeProduct==='bkm'?(bkm?bkm.lfz:0):(turbo?turbo.lfz:0)));
   updateEnergie();
+  scheduleQuickLog();
 
   const bar=$('resultbar'), rbt=$('rbText'); bar.className='resultbar';
   const rbMaxLbl=$('rbMaxLbl');
@@ -2944,6 +2991,7 @@ async function generatePdfCore(){
   for(const [,id] of docs){ for(const f of $(id).files){ await appendFile(f); } }
 
   const bytesOut=await pdf.save();
+  logCalc('pdf');
   return {bytes:bytesOut, missN:missingDocs().length};
 }
 function pdfFilename(){ const nn=(val('p1_nachname')||'Antrag').replace(/[^\wäöüÄÖÜß]/g,''); const pre=activeProduct==='turbo'?'WohndarlehenTurbo_Antrag_':(activeProduct==='bkm'?'BlankoBKM_Antrag_':(activeProduct==='alt'?'Modernisierung_Antrag_':'GreenEnergie_Antrag_')); return pre+nn+'.pdf'; }
@@ -2989,7 +3037,7 @@ $('antragTyp').addEventListener('change',()=>calcQuick());
 // Bedingte Felder sicher schalten (auch falls 'input' bei <select> nicht feuert)
 $('wohnart').addEventListener('change',()=>{ $('mieteWrap').classList.toggle('hidden', $('wohnart').value!=='miete'); calcQuick(); });
 $('objNutzung').addEventListener('change',()=>{ $('mietkaltWrap').classList.toggle('hidden', !['vermietet','beides'].includes($('objNutzung').value)); calcQuick(); });
-$('toStep2').addEventListener('click',()=>{ if($('toStep2').disabled) return; fillStep2FromQC(); showStep(2); calcFinal(); });
+$('toStep2').addEventListener('click',()=>{ if($('toStep2').disabled) return; fillStep2FromQC(); showStep(2); calcFinal(); logCalc('step2'); });
 // Zurück zum Green Energie Darlehen: Wunschsumme in den Green-Rahmen bringen
 $('backToGreen').addEventListener('click',()=>{
   manualProduct=null;
@@ -3035,7 +3083,7 @@ $('vbList').addEventListener('input',e=>{ const t=e.target; if(t.dataset && t.da
 $('vbList').addEventListener('change',e=>{ const t=e.target; if(t.dataset && t.dataset.i!==undefined && t.dataset.k==='typ'){ VB[+t.dataset.i].typ=t.value; syncVB(); } });
 $('vbList').addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-del]'); if(b){ VB.splice(+b.dataset.del,1); renderVB(); syncVB(); } });
 
-document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',calcQuick));
+document.querySelectorAll('#step1 input, #step1 select').forEach(el=>el.addEventListener('input',()=>{ _userTouched=true; calcQuick(); }));
 // Energie: Jahresertrag automatisch aus kWp – aber nur solange kWh nicht manuell überschrieben wurde
 if($('en_kwh')) $('en_kwh').addEventListener('input',()=>{ $('en_kwh').dataset.manual = $('en_kwh').value.trim()?'1':''; });
 if($('en_kwp')) $('en_kwp').addEventListener('input',()=>{ const kh=$('en_kwh'); if(kh && !kh.dataset.manual) kh.value=Math.round(n('en_kwp')*(+CFG.energie.ertragProKwp)); updateEnergie(); });
@@ -3080,7 +3128,29 @@ function renderAdmin(){
   });
   body.innerHTML=html;
   renderAdminEnergie();
+  renderAdminStats();
 }
+function renderAdminStats(){
+  const el=$('adminStats'); if(!el) return; const a=getLog();
+  if(!a.length){ el.innerHTML='<h3>Auswertung der Berechnungen</h3><div class="crit">Noch keine Berechnungen protokolliert. Erfasst werden (lokal, mit Zeitstempel): jede Quick-Check-Berechnung (~2 s nach der letzten Eingabe), jeder Klick auf „Weiter" und jede PDF-Erstellung.</div>'; return; }
+  const byProd={}, byEv={}; let sumW=0,nW=0;
+  a.forEach(e=>{ byProd[e.prod]=(byProd[e.prod]||0)+1; byEv[e.ev]=(byEv[e.ev]||0)+1; if(+e.wunsch){sumW+=+e.wunsch;nW++;} });
+  const pl=o=>Object.keys(o).map(k=>k+': '+o[k]).join('  ·  ');
+  const first=(a[0].t||'').slice(0,16).replace('T',' '), last=(a[a.length-1].t||'').slice(0,16).replace('T',' ');
+  el.innerHTML='<h3>Auswertung der Berechnungen</h3><div class="statgrid">'
+    +'<div><b>'+a.length+'</b><span>Einträge</span></div>'
+    +'<div><b>'+euro(Math.round(nW?sumW/nW:0))+'</b><span>Ø Wunschsumme</span></div>'
+    +'<div><b>'+first+'</b><span>erste</span></div>'
+    +'<div><b>'+last+'</b><span>letzte</span></div>'
+    +'</div><div class="crit" style="margin-top:8px"><b>Produkte:</b> '+pl(byProd)+'<br><b>Ereignisse:</b> '+pl(byEv)+'</div>';
+}
+function logToCsv(){
+  const a=getLog(); if(!a.length) return '';
+  const cols=['t','ev','prod','machbar','wunsch','zins','lfz','rate','antragTyp','netto','alter1','alter2','kinder','statusKN1','statusKN2','wohnart','plz','massnahmenEnerg','massnahmenModern','pv','feasG','feasA','feasB','feasT','energieVorteilMon','zuschuss','berater'];
+  const esc=v=>{ v=(v==null?'':String(v)); return /[";\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; };
+  return cols.join(';')+'\n'+a.map(e=>cols.map(c=>esc(e[c])).join(';')).join('\n');
+}
+function dlFile(name,text,type){ try{ const b=new Blob([text],{type:type||'text/plain'}); const u=URL.createObjectURL(b); const x=document.createElement('a'); x.href=u; x.download=name; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(u),3000); }catch(e){} }
 function renderAdminEnergie(){
   const ae=$('adminEnergie'); if(!ae) return; const e=CFG.energie||{};
   const f=(k,lbl,step)=>'<div class="af"><label>'+lbl+'</label><input type="number" step="'+step+'" data-enkey="'+k+'" value="'+(e[k]!=null?e[k]:'')+'"></div>';
@@ -3155,6 +3225,9 @@ async function changePin(){
 }
 $('adminCog').addEventListener('click', async ()=>{ if(await requestAdmin()){ renderAdmin(); $('adminOverlay').classList.remove('hidden'); } });
 $('adminChangePin').addEventListener('click',()=>changePin());
+$('statExportCsv').addEventListener('click',()=>{ const c=logToCsv(); if(!c){ const m=$('adminMsg'); m.textContent='Keine Daten zum Export.'; m.style.color='var(--red)'; setTimeout(()=>{m.textContent='';},2500); return; } dlFile('darlehen_auswertung_'+new Date().toISOString().slice(0,10)+'.csv','﻿'+c,'text/csv'); });
+$('statExportJson').addEventListener('click',()=>{ dlFile('darlehen_auswertung_'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(getLog(),null,2),'application/json'); });
+$('statClear').addEventListener('click',()=>{ if(confirm('Alle protokollierten Berechnungen unwiderruflich löschen?')){ try{localStorage.removeItem(LOG_KEY);}catch(e){} renderAdminStats(); } });
 $('adminClose').addEventListener('click',()=>$('adminOverlay').classList.add('hidden'));
 $('adminOverlay').addEventListener('click',e=>{ if(e.target===$('adminOverlay')) $('adminOverlay').classList.add('hidden'); });
 $('adminApply').addEventListener('click',()=>{ readAdminForm(); applyCfg(); saveCfg(); calcQuick(); calcFinal(); const m=$('adminMsg'); m.textContent='✓ Übernommen und gespeichert.'; m.style.color='var(--green)'; setTimeout(()=>{m.textContent='';},2500); });
