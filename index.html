@@ -795,6 +795,7 @@
     <div class="card">
       <h2>Verbindlichkeiten <span class="hint" style="font-weight:600">– Raten-/Konsumkredite</span></h2>
       <p class="sub">Nur Raten-/Konsumkredite (Ratenkredit, Dispo, Kreditkarte, Leasing) – jeweils über „+ hinzufügen" einzeln anlegen. Immobilienkredite gehören in die Immobilie-Sektion.</p>
+      <div class="altnote hidden" id="vbQcHint"></div>
       <div id="vbList"></div>
       <button class="ghost" id="vbAdd" type="button">+ Verbindlichkeit hinzufügen</button>
       <div class="field hidden" id="vSummeWrap" style="margin-top:14px"><label>Summe Raten / Restschuld</label><input type="text" id="v_summe" readonly></div>
@@ -2125,6 +2126,17 @@ function fillStep2FromQC(){
 function updateVerbSumme(){
   const vb=verbindlichkeiten();
   const el=$('v_summe'); if(el) el.value = euro2(vb.rateSum)+' / Monat  ·  Restschuld '+euro2(vb.restSum);
+  updateVbQcHint();
+}
+// Hinweis mit den im Quick-Check erfassten Gesamt-Raten/-Summen (zum Zuweisen in Einzel-Verbindlichkeiten)
+function updateVbQcHint(){
+  const el=$('vbQcHint'); if(!el) return;
+  const qcR=n('kreditraten'), qcS=n('bestSchuld');
+  if(qcR<=0 && qcS<=0){ el.classList.add('hidden'); el.innerHTML=''; return; }
+  const vb=verbindlichkeiten();
+  let msg='<b>Aus dem Quick-Check erfasst:</b> Rate '+euro2(qcR)+' / Monat · Restschuld '+euro2(qcS)+'. Bitte diese Beträge unten als einzelne Verbindlichkeiten anlegen und zuweisen.';
+  if(vb.rateSum>0 || vb.restSum>0){ msg+='<br><b>Bereits zugewiesen:</b> Rate '+euro2(vb.rateSum)+' / Monat · Restschuld '+euro2(vb.restSum)+'.'; }
+  el.innerHTML=msg; el.classList.remove('hidden');
 }
 
 // Nur relevante Felder in Schritt 2 zeigen
