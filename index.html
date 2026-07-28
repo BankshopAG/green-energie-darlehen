@@ -400,14 +400,14 @@
         </div>
       </div>
       <div class="card altcard hidden" id="eckAlt">
-        <h2>Modernisierungs-Privatdarlehen – Eckdaten</h2>
-        <p class="sub">Zweckgebundenes Modernisierungsdarlehen für Maßnahmen an eigener Immobilie – bundesweit verfügbar (Sondervereinbarung).</p>
+        <h2>Modernisierungs-Privatdarlehen (VR Bank) – Eckdaten</h2>
+        <p class="sub">Zweckgebundenes Modernisierungsdarlehen für Maßnahmen an eigener Immobilie – bundesweit verfügbar (Sondervereinbarung). <b>Keine Selbständigen.</b></p>
         <div class="condbox">
-          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckA_soll">7,10 %</span></div>
-          <div class="c"><span class="l">Betrag</span><span class="v" id="eckA_betrag">25.000 – 100.000 €</span></div>
+          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckA_soll">7,34 %</span></div>
+          <div class="c"><span class="l">Betrag</span><span class="v" id="eckA_betrag">50.000 – 100.000 €</span></div>
           <div class="c"><span class="l">Laufzeit</span><span class="v">10 – 20 Jahre</span></div>
           <div class="c"><span class="l">Zinsbindung</span><span class="v">10 Jahre</span></div>
-          <div class="c"><span class="l">HHR-Überschuss</span><span class="v">≥ 0 €</span></div>
+          <div class="c"><span class="l">Lebenshaltung</span><span class="v" id="eckA_leb">42 % + 300 €/Kfz</span></div>
         </div>
       </div>
       <div class="card bkmcard hidden" id="eckBkm">
@@ -426,9 +426,11 @@
         <p class="sub">Baufinanzierung für Modernisierung/Renovierung ohne Grundbuchsicherung – die lange Laufzeit senkt die Rate, wenn die Haushaltsrechnung sonst knapp ist. Nur Eigentümer, keine Selbständigen.</p>
         <div class="condbox">
           <div class="c"><span class="l">Sollzins</span><span class="v" id="eckT_soll">6,00 %</span></div>
+          <div class="c"><span class="l">Effektivzins</span><span class="v" id="eckT_eff">7,06 %</span></div>
           <div class="c"><span class="l">Betrag</span><span class="v" id="eckT_betrag">5.000 – 75.000 €</span></div>
           <div class="c"><span class="l">Variante 1</span><span class="v">5.000–50.000 € · bis 22 J</span></div>
           <div class="c"><span class="l">Variante 2</span><span class="v">50.000–75.000 € · 15 J</span></div>
+          <div class="c"><span class="l">Lebenshaltung</span><span class="v" id="eckT_leb">870 € + 220 €/Person</span></div>
           <div class="c"><span class="l">Alter</span><span class="v">vor dem 60. Lj.</span></div>
         </div>
       </div>
@@ -676,6 +678,7 @@
         <p class="sub" id="turboReason">Wir schlagen Ihnen das Wohndarlehen Turbo vor – lange Laufzeit, niedrigere Rate.</p>
         <div class="condbox">
           <div class="c"><span class="l">Sollzins</span><span class="v"><span id="turboZinsV">6,00</span> %</span></div>
+          <div class="c"><span class="l">Effektivzins</span><span class="v"><span id="turboEffV">7,06</span> %</span></div>
           <div class="c"><span class="l">Variante 1</span><span class="v">5.000–50.000 € · bis 22 J</span></div>
           <div class="c"><span class="l">Variante 2</span><span class="v">50.000–75.000 € · 15 J</span></div>
           <div class="c"><span class="l">Sicherheit</span><span class="v">ohne Grundbuch</span></div>
@@ -1289,11 +1292,11 @@ let VERSCHULDUNG_FAKTOR = 20;     // Gesamtverschuldung max. 20× Gesamtnettoein
 let KINDERGELD = 259;             // je Kind (1./2. Kind)
 const NEBEN_MAX_ALTER = 67;         // Nebeneinkommen nur bis 67 J.
 
-/* ==== Alternativprodukt: Modernisierungs-Privatdarlehen (Volksbank) ==== */
-let ALT_MIN = 25000, ALT_MAX = 100000;
+/* ==== Alternativprodukt: Modernisierungs-Privatdarlehen (VR Bank) ==== */
+let ALT_MIN = 50000, ALT_MAX = 100000;
 let ALT_LFZ_MIN = 120, ALT_LFZ_MAX = 240;   // 10–20 Jahre
 let ALT_HHR_MIN = 0;                         // Haushaltsüberschuss Rot-Grenze 0 €
-let ALT_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner','hausfrau','selbst']);
+let ALT_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner','hausfrau']);   // keine Selbständigen
 
 /* ==== Drittes Produkt: Blanko-Darlehen (BKM) – Favorit für Selbständige ==== */
 let BKM_MIN = 5000, BKM_MAX = 50000;
@@ -1309,6 +1312,7 @@ let TURBO_MIN = 5000, TURBO_MAX = 75000;       // Gesamtrahmen über beide Varia
 let TURBO_V1_MAX = 50000;                       // Variante 1: bis 50.000 €
 let TURBO_V1_LFZ = 264, TURBO_V2_LFZ = 180;    // V1 bis 22 Jahre, V2 15 Jahre
 let TURBO_HHR_MIN = 0;
+let TURBO_EFF_SPREAD = 1.06;                    // Aufschlag Sollzins → Effektivzins (6,00 % → 7,06 %)
 let TURBO_MAX_ALTER = 60;                       // Beantragung vor Vollendung des 60. Lebensjahres
 let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // KEINE Selbständigen
 
@@ -1316,27 +1320,32 @@ let activeProduct = 'green';                    // 'green' | 'alt' | 'bkm' | 'tu
 let manualProduct = null;                       // vom Nutzer per Kachel gewähltes Produkt (weiche Wahl) oder null = Automatik
 let productFeasible = {green:false, alt:false, bkm:false, turbo:false};   // Machbarkeit je Produkt (für Farbwürfel-Ausgrauung)
 let activeRate = 0, activeZins = 0, activeLfz = 0;                        // aktives Produkt: Rate/Zins/Laufzeit (für Energie-Netto- & Förder-Rechnung)
-const PRODUCT_LABEL = {green:'Green Energie Darlehen', alt:'Modernisierungs-Privatdarlehen', bkm:'Blanko-Darlehen (BKM)', turbo:'Wohndarlehen Turbo'};
+const PRODUCT_LABEL = {green:'Green Energie Darlehen', alt:'Modernisierungs-Privatdarlehen (VR Bank)', bkm:'Blanko-Darlehen (BKM)', turbo:'Wohndarlehen Turbo'};
 
 /* ===================== Zentrale Konfiguration (Adminbereich) ===================== */
 const EMPLOY_OPTS = [['angestellte','Angestellte'],['arbeiter','Arbeiter'],['beamte','Beamte'],['rentner','Rentner'],['selbst','Selbständige'],['hausfrau','Hausfrau/-mann'],['azubi','Azubi'],['zeitarbeit','Zeitarbeit'],['grenzgaenger','Grenzgänger']];
 const DEFAULT_CFG = {
-  green: { name:'Green Energie Darlehen', zins:5.54, eff:5.68, min:10000, max:75000, lfzMin:24, lfzMax:240, hhrMin:100, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, minMiete:600, verschFaktor:20, alterMax:75, endalterMax:80,
+  green: { name:'Green Energie Darlehen', zins:5.54, eff:5.68, min:10000, max:75000, lfzMin:24, lfzMax:240, hhrMin:100, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75, minMiete:600, verschFaktor:20, alterMax:75, endalterMax:80,
     allowed:['angestellte','arbeiter','beamte','rentner'] },
-  alt:   { name:'Modernisierungs-Privatdarlehen (Volksbank)', zins:7.10, min:25000, max:100000, lfzMin:120, lfzMax:240, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75,
-    allowed:['angestellte','arbeiter','beamte','rentner','hausfrau','selbst'] },
-  bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, qmSatz:0, autoSatz:0, mietAnsatz:75,
+  // VR Bank: Sollzins 7,34 %, 50.000–100.000 €, keine Selbständigen, HHR 42 % vom Einkommen (inkl. Kindergeld) zzgl. 300 € je Fahrzeug
+  alt:   { name:'Modernisierungs-Privatdarlehen (VR Bank)', zins:7.34, min:50000, max:100000, lfzMin:120, lfzMax:240, hhrMin:0, hhrModell:'prozent', lebensQuote:42, paus1:800, paus2:400, pausKind:200, kgAnsatz:100, qmSatz:0, autoSatz:300, mietAnsatz:75,
+    allowed:['angestellte','arbeiter','beamte','rentner','hausfrau'] },
+  bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75,
     allowed:['angestellte','arbeiter','beamte','rentner','selbst','hausfrau'] },
-  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'prozent', lebensQuote:40, paus1:800, paus2:400, pausKind:200, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
+  // Turbo: Sollzins 6,00 % (Ratenberechnung), effektiv 7,06 %; HHR nach Kopfpauschale 870 € / 220 € je weiterer Person inkl. Kinder
+  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, eff:7.06, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'pauschale', lebensQuote:40, paus1:870, paus2:220, pausKind:220, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
     allowed:['angestellte','arbeiter','beamte','rentner'] },
   // Produktübergreifende Energie-/Einspeise-Voreinstellungen (Richtwerte, EEG-abhängig – im Admin & Front änderbar)
   energie: { strompreis:0.30, ertragProKwp:950, eigenquote:30, verguetungTeil:8.0, verguetungVoll:12.6, zuschuss:0 }
 };
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
 
+// Version der Grundeinstellungen – wird sie erhöht, gelten die neuen Defaults auch bei bereits gespeicherter Admin-Konfiguration
+const CFG_VERSION = 2;
 function loadCfg(){ try{ const s=localStorage.getItem('darlehenCfg'); if(s){ const p=JSON.parse(s);
+  if((+p.__v||0) < CFG_VERSION){ localStorage.removeItem('darlehenCfg'); return; }
   ['green','alt','bkm','turbo'].forEach(k=>{ if(p[k]) Object.assign(CFG[k],p[k]); }); if(p.energie) Object.assign(CFG.energie,p.energie); } }catch(e){} }
-function saveCfg(){ try{ localStorage.setItem('darlehenCfg', JSON.stringify(CFG)); }catch(e){} }
+function saveCfg(){ try{ localStorage.setItem('darlehenCfg', JSON.stringify(Object.assign({__v:CFG_VERSION}, CFG))); }catch(e){} }
 
 function setSlider(id,val){ const e=$(id); if(e) e.value=val; }
 function applyCfg(){
@@ -1348,6 +1357,7 @@ function applyCfg(){
   ALT_MIN=+a.min; ALT_MAX=+a.max; ALT_LFZ_MIN=+a.lfzMin; ALT_LFZ_MAX=+a.lfzMax; ALT_HHR_MIN=+a.hhrMin; ALT_ALLOWED=new Set(a.allowed);
   BKM_MIN=+b.min; BKM_MAX=+b.max; BKM_LFZ=+b.lfz; BKM_BEHALT_ALLEIN=+b.behaltAllein; BKM_BEHALT_VERH=+b.behaltVerh; BKM_BEHALT_KIND=+b.behaltKind; BKM_BELASTUNG_QUOTE=(+b.belastQuote)/100; BKM_ENERG_DISC=+b.energDisc; BKM_ALLOWED=new Set(b.allowed);
   TURBO_MIN=+t.min; TURBO_MAX=+t.max; TURBO_V1_MAX=+t.v1max; TURBO_V1_LFZ=+t.v1lfz; TURBO_V2_LFZ=+t.v2lfz; TURBO_HHR_MIN=+t.hhrMin; TURBO_MAX_ALTER=+t.alterMax; TURBO_ALLOWED=new Set(t.allowed);
+  TURBO_EFF_SPREAD=(t.eff!=null?(+t.eff - +t.zins):0);
   // Slider-Voreinstellungen (Zins) & Grenzen
   setSlider('zins', g.zins); setSlider('altZins', a.zins); setSlider('bkmZins', b.zins); setSlider('turboZins', t.zins);
   const ws=$('wunsch'); if(ws){ ws.min=Math.min(5000,BKM_MIN); ws.max=Math.max(SLIDER_MAX,ALT_MAX); }
@@ -1356,14 +1366,25 @@ function applyCfg(){
   const as=$('altLfz'); if(as){ as.min=ALT_LFZ_MIN; as.max=ALT_LFZ_MAX; }
   updateEckdaten();
 }
+// Kurzform des Lebenshaltungs-Ansatzes eines Produkts (Eckdaten & Kacheln)
+function lebKurz(prod){
+  const c=CFG[prod]||CFG.green;
+  if((c.hhrModell||'prozent')==='pauschale'){
+    const je = (+c.paus2===+c.pausKind) ? (euro(c.paus2)+'/Person') : (euro(c.paus2)+' + '+euro(c.pausKind)+'/Kind');
+    return euro(c.paus1)+' + '+je;
+  }
+  return c.lebensQuote+' %'+((+c.autoSatz>0)?(' + '+euro(c.autoSatz)+'/Kfz'):'');
+}
 // Eckdaten-Karten mit aktuellen Werten aktualisieren
 function updateEckdaten(){
   const set=(id,v)=>{ const e=$(id); if(e) e.textContent=v; };
   set('eckG_soll', num2(CFG.green.zins)+' %'); set('eckG_eff', num2(CFG.green.eff)+' %');
   set('eckG_betrag', euro(GREEN_MIN)+' – '+euro(GREEN_MAX));
   set('eckA_soll', num2(CFG.alt.zins)+' %'); set('eckA_betrag', euro(ALT_MIN)+' – '+euro(ALT_MAX));
+  set('eckA_leb', lebKurz('alt'));
   set('eckB_soll', num2(CFG.bkm.zins)+' %'); set('eckB_betrag', euro(BKM_MIN)+' – '+euro(BKM_MAX));
-  set('eckT_soll', num2(CFG.turbo.zins)+' %'); set('eckT_betrag', euro(TURBO_MIN)+' – '+euro(TURBO_MAX));
+  set('eckT_soll', num2(CFG.turbo.zins)+' %'); set('eckT_eff', num2(CFG.turbo.eff)+' %'); set('eckT_betrag', euro(TURBO_MIN)+' – '+euro(TURBO_MAX));
+  set('eckT_leb', lebKurz('turbo'));
   updateTiles();
 }
 // Konditions-Tooltips der Produkt-Kacheln füllen
@@ -1376,9 +1397,9 @@ function tip(head, rows){
 function updateTiles(){
   const set=(id,v)=>{ const e=$(id); if(e) e.innerHTML=v; };
   set('tip_green', tip('Green Energie Darlehen', [['Sollzins',num2(CFG.green.zins)+' %'],['Effektiv',num2(CFG.green.eff)+' %'],['Betrag',euro(GREEN_MIN)+'–'+euro(GREEN_MAX)],['Lebensh.',CFG.green.lebensQuote+' %']]));
-  set('tip_alt',   tip('Modernisierungs-Privatdarlehen', [['Sollzins',num2(CFG.alt.zins)+' %'],['Betrag',euro(ALT_MIN)+'–'+euro(ALT_MAX)],['Lebensh.',CFG.alt.lebensQuote+' %'],['HHR-Min',euro(CFG.alt.hhrMin)]]));
+  set('tip_alt',   tip('Modernisierungs-Privatdarlehen (VR Bank)', [['Sollzins',num2(CFG.alt.zins)+' %'],['Betrag',euro(ALT_MIN)+'–'+euro(ALT_MAX)],['Lebensh.',lebKurz('alt')],['HHR-Min',euro(CFG.alt.hhrMin)]]));
   set('tip_bkm',   tip('Blanko-Darlehen (BKM)', [['Sollzins',num2(CFG.bkm.zins)+' %'],['energ. Abschlag','−'+num2(CFG.bkm.energDisc)+' %'],['Betrag',euro(BKM_MIN)+'–'+euro(BKM_MAX)],['Behalt allein',euro(CFG.bkm.behaltAllein)]]));
-  set('tip_turbo', tip('Wohndarlehen Turbo', [['Sollzins',num2(CFG.turbo.zins)+' %'],['Betrag',euro(TURBO_MIN)+'–'+euro(TURBO_MAX)],['Lebensh.',CFG.turbo.lebensQuote+' %'],['Höchstalter',CFG.turbo.alterMax+' J.']]));
+  set('tip_turbo', tip('Wohndarlehen Turbo', [['Sollzins',num2(CFG.turbo.zins)+' %'],['Effektiv',num2(CFG.turbo.eff)+' %'],['Betrag',euro(TURBO_MIN)+'–'+euro(TURBO_MAX)],['Lebensh.',lebKurz('turbo')],['Höchstalter',CFG.turbo.alterMax+' J.']]));
 }
 // Aktive/gewählte Kachel markieren
 /* ====== Energie-Ersparnis & Einspeisung ====== */
@@ -1663,6 +1684,7 @@ function gatherHHR(product){
   const hhrMin   = (q.hhrMin!=null?q.hhrMin:0);
   const modell   = (q.hhrModell||'prozent');                                   // 'prozent' | 'pauschale'
   const paus1=(q.paus1!=null?q.paus1:800), paus2=(q.paus2!=null?q.paus2:400), pausKind=(q.pausKind!=null?q.pausKind:200);
+  const kgAnsatz=(q.kgAnsatz!=null?+q.kgAnsatz:100)/100;                       // Kindergeld-Anrechnung, Standard 100 % (volle Einnahme)
   const qmSatz=(q.qmSatz!=null?+q.qmSatz:0), autoSatz=(q.autoSatz!=null?+q.autoSatz:0);
   const zweiter = val('antragTyp')==='2';
   const age1=n('alterKN1'), age2=zweiter?n('alterKN2'):0;
@@ -1677,7 +1699,7 @@ function gatherHHR(product){
   const mietErtrag = objVerm ? n('mietkalt')*mietAns : 0;
 
   const kinder = n('kinderAnz');
-  const kindergeld = kinder*KINDERGELD;
+  const kindergeld = kinder*KINDERGELD*kgAnsatz;   // zählt standardmäßig voll als Einnahme
 
   // Zusätzliche Einnahmen aus Schritt 2
   const zusatzrente=n('e_zusatzrente'), ehegatten=n('e_ehegatten'), kindesunterhalt=n('e_kindesunterhalt'),
@@ -1718,8 +1740,15 @@ function gatherHHR(product){
 
   const gesamtNetto = einnahmen; // monatliches Gesamtnettoeinkommen inkl. anrechenbarer Posten
 
-  return {zweiter,age1,age2,netto,neben,nebenIgnoriert,mietErtrag,objVerm,kinder,kindergeld,zusatzrente,ehegatten,kindesunterhalt,elterngeld,sonstEin,
-    einnahmen,lebenshaltung,lebensModell:modell,wohnart,wohnkosten,wohnHinweis,qmNK,wohnflaeche,fahrzeuge,autoAbzug,unterhaltspflicht,pkv,lvrv,bauspar,sonstAus,kreditRaten,bestRest,immoRate,immoRest,
+  // Erläuterung des Lebenshaltungs-Ansatzes (für Anzeige & PDF)
+  const lebensInfo = (modell==='pauschale')
+    ? (euro(paus1)+' 1. Person'+(((+paus2)===(+pausKind))
+        ? (' + '+euro(paus2)+' je weiterer Person inkl. Kinder')
+        : (' + '+euro(paus2)+' 2. Person + '+euro(pausKind)+' je Kind')))
+    : (Math.round(lebQuote*1000)/10+' % vom Gesamteinkommen inkl. Kindergeld'+(autoSatz>0?(' · '+euro(autoSatz)+' je Fahrzeug separat'):''));
+
+  return {zweiter,age1,age2,netto,neben,nebenIgnoriert,mietErtrag,objVerm,kinder,kindergeld,kgAnsatz:kgAnsatz*100,zusatzrente,ehegatten,kindesunterhalt,elterngeld,sonstEin,
+    einnahmen,lebenshaltung,lebensModell:modell,lebensInfo,paus1,paus2,pausKind,lebQuote:lebQuote*100,wohnart,wohnkosten,wohnHinweis,qmNK,wohnflaeche,fahrzeuge,autoAbzug,unterhaltspflicht,pkv,lvrv,bauspar,sonstAus,kreditRaten,bestRest,immoRate,immoRest,
     ausgaben,ueberschuss,verfRate,gesamtNetto};
 }
 
@@ -1795,8 +1824,8 @@ function altEval(){
   const maxAlt=Math.max(0, Math.min(ALT_MAX, maxSumme(verfRateAlt, zins, lfz))); // keine 20×-Grenze
 
   const gruende=[]; let ok=true;
-  if(!ALT_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 im Alternativprodukt nicht zulässig.'); }
-  if(zweiter && !ALT_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 im Alternativprodukt nicht zulässig.'); }
+  if(!ALT_ALLOWED.has(val('statusKN1'))){ ok=false; gruende.push('Beschäftigungsart KN1 im Alternativprodukt nicht zulässig'+(val('statusKN1')==='selbst'?' (keine Selbständigen bei der VR Bank).':'.')); }
+  if(zweiter && !ALT_ALLOWED.has(val('statusKN2'))){ ok=false; gruende.push('Beschäftigungsart KN2 im Alternativprodukt nicht zulässig'+(val('statusKN2')==='selbst'?' (keine Selbständigen bei der VR Bank).':'.')); }
   if(val('wohnart')==='mietfrei'){ ok=false; }
   if(!hasMassnahme()){ ok=false; }
   if(val('ruecklast')==='ja'||val('inkassoPfaendung')==='ja'){ ok=false; }
@@ -1866,6 +1895,7 @@ function turboEval(){
 
   // Zwei Varianten – automatisch nach Wunschbetrag: bis 50.000 € → bis 22 J; 50.000–75.000 € → 15 J
   const zins=n('turboZins'), wunsch=n('wunsch');
+  const eff = zins + TURBO_EFF_SPREAD;          // Effektivzins folgt dem Sollzins-Slider mit festem Aufschlag
   const useV1 = wunsch<=TURBO_V1_MAX;
   const vmin = useV1?TURBO_MIN:TURBO_V1_MAX;
   const vmax = useV1?TURBO_V1_MAX:TURBO_MAX;
@@ -1888,7 +1918,7 @@ function turboEval(){
   const variante = useV1
     ? ('Variante 1: '+euro(TURBO_MIN)+'–'+euro(TURBO_V1_MAX)+' · bis '+Math.round(TURBO_V1_LFZ/12)+' Jahre')
     : ('Variante 2: '+euro(TURBO_V1_MAX)+'–'+euro(TURBO_MAX)+' · '+Math.round(TURBO_V2_LFZ/12)+' Jahre');
-  return {h,ok,inRange,affordable,rate,gesamt,maxTurbo,verfRateT,ueberschussT,wohnT,zins,lfz,wunsch,variante,vmin,vmax,useV1,gruende};
+  return {h,ok,inRange,affordable,rate,gesamt,maxTurbo,verfRateT,ueberschussT,wohnT,zins,eff,lfz,wunsch,variante,vmin,vmax,useV1,gruende};
 }
 
 let greenQC=false, lastCalc={}, lastSchedule=[], lastHHR={};
@@ -2126,11 +2156,11 @@ function renderHHR(tableId, h, rate, maxFin){
   html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
   if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen (100 %)', euro2(h.neben),'sub');
   if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
-  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld'+(h.kgAnsatz!=100?(' ('+num2(h.kgAnsatz)+' %)'):' (voll angerechnet)'), euro2(h.kindergeld),'sub');
   const zusatz=h.zusatzrente+h.ehegatten+h.kindesunterhalt+h.elterngeld+h.sonstEin;
   if(zusatz>0) html+=line('&nbsp;&nbsp;Weitere Einnahmen', euro2(zusatz),'sub');
   html+=line('Ausgaben gesamt', '− '+euro2(h.ausgaben));
-  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung')+' <span class="hint">'+h.lebensInfo+'</span>', euro2(h.lebenshaltung),'sub');
   html+=line('&nbsp;&nbsp;Wohnkosten'+(h.qmNK>0?' (€/m²)':''), euro2(h.wohnkosten),'sub');
   if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
   if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
@@ -2139,7 +2169,7 @@ function renderHHR(tableId, h, rate, maxFin){
   if(fix>0) html+=line('&nbsp;&nbsp;Versich./sonstige Ausgaben', euro2(fix),'sub');
   html+=line('Überschuss vor neuer Rate', euro2(h.ueberschuss),'total');
   html+=line('Neue Darlehensrate', '− '+euro2(rate));
-  html+=line('Überschuss nach Rate (min. 100 €)', euro2(h.ueberschuss-rate),'total');
+  html+=line('Überschuss nach Rate (min. '+euro(HHR_MIN_UEBERSCHUSS)+')', euro2(h.ueberschuss-rate),'total');
   t.innerHTML=html;
 }
 
@@ -2169,7 +2199,7 @@ function setProductTheme(product){
     : (isBkm
       ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner, Hausfrau/-mann und <b>Selbständige/Freiberufler</b> (aktiv im Bestand seit ≥ 24 Monaten).'
       : (isAlt
-        ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner, Hausfrau/-mann. Selbständige/Freiberufler nach gesonderter Prüfung. Zeitarbeit und Grenzgänger sind nicht möglich.'
+        ? 'Zulässig: Angestellte, Arbeiter, Beamte, Rentner, Hausfrau/-mann. <b>Keine Selbständigen/Freiberufler</b>; Zeitarbeit und Grenzgänger sind nicht möglich.'
         : 'Zulässig: Arbeiter, Angestellte, Beamte, Rentner. Auszubildende nur als 2. Kreditnehmer. Selbständige/Freiberufler, Zeitarbeit und Grenzgänger sind nicht möglich.'));
 }
 function renderAltPanel(alt, reason){
@@ -2197,10 +2227,10 @@ function renderHHRalt(tableId, alt, rate){
   html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
   if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen', euro2(h.neben),'sub');
   if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
-  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld'+(h.kgAnsatz!=100?(' ('+num2(h.kgAnsatz)+' %)'):' (voll angerechnet)'), euro2(h.kindergeld),'sub');
   const ausgabenAlt = h.ausgaben - h.wohnkosten + alt.wohnAlt;
   html+=line('Ausgaben gesamt', '− '+euro2(ausgabenAlt));
-  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung')+' <span class="hint">'+h.lebensInfo+'</span>', euro2(h.lebenshaltung),'sub');
   html+=line('&nbsp;&nbsp;Wohnkosten (Eigenmiete voll)', euro2(alt.wohnAlt),'sub');
   if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
   if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
@@ -2249,7 +2279,8 @@ function renderTurboPanel(turbo, reason){
   $('turboReason').innerHTML=(reason?('<b>'+reason+'.</b> '):'')+'Als letzte Alternative bietet sich das Wohndarlehen Turbo an – lange Laufzeit senkt die Rate:';
   const tvd=$('turboVarD'); if(tvd) tvd.value=turbo.variante;
   $('turboZinsV').textContent=num2(turbo.zins);
-  $('turboZinsLbl').textContent=num2(turbo.zins)+' %';
+  $('turboEffV').textContent=num2(turbo.eff);
+  $('turboZinsLbl').innerHTML=num2(turbo.zins)+' % · effektiv '+num2(turbo.eff)+' %';
   $('turboWunsch').textContent=euro(turbo.wunsch);
   $('turboLfzD').textContent=turbo.lfz+' Monate ('+(turbo.lfz/12).toFixed(0)+' J.) · '+turbo.variante;
   $('turboRate').textContent=euro2(turbo.rate);
@@ -2265,10 +2296,10 @@ function renderHHRturbo(tableId, turbo){
   html+=line('&nbsp;&nbsp;Netto-Einkommen', euro2(h.netto),'sub');
   if(h.neben>0) html+=line('&nbsp;&nbsp;Nebeneinkommen', euro2(h.neben),'sub');
   if(h.mietErtrag>0) html+=line('&nbsp;&nbsp;Mieteinnahmen (75 %)', euro2(h.mietErtrag),'sub');
-  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld', euro2(h.kindergeld),'sub');
+  if(h.kindergeld>0) html+=line('&nbsp;&nbsp;Kindergeld'+(h.kgAnsatz!=100?(' ('+num2(h.kgAnsatz)+' %)'):' (voll angerechnet)'), euro2(h.kindergeld),'sub');
   const ausgabenT = h.ausgaben - h.wohnkosten + turbo.wohnT;
   html+=line('Ausgaben gesamt', '− '+euro2(ausgabenT));
-  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung'), euro2(h.lebenshaltung),'sub');
+  html+=line('&nbsp;&nbsp;'+(h.lebensModell==='pauschale'?'Lebenshaltung (Pauschale)':'Lebenshaltung')+' <span class="hint">'+h.lebensInfo+'</span>', euro2(h.lebenshaltung),'sub');
   html+=line('&nbsp;&nbsp;Wohnkosten', euro2(turbo.wohnT),'sub');
   if(h.autoAbzug>0) html+=line('&nbsp;&nbsp;Fahrzeuge', euro2(h.autoAbzug),'sub');
   if(h.immoRate>0) html+=line('&nbsp;&nbsp;Immobilienrate', euro2(h.immoRate),'sub');
@@ -2768,7 +2799,7 @@ async function generatePdfCore(){
   KV('Laufzeit', isBkm?'157 Monate (13 J 1 M)':(lfz+' Monate ('+(lfz/12).toFixed(0)+' J.)'));
   KV('Sollzins p.a.', num2(zins)+' %');
   if(isBkm) KV('Phasen', 'Phase I 48 Mon. + Phase II 109 Mon. (konstante Rate)');
-  else if(isTurbo) KV('Produktvariante', (lastTurbo.variante||'Turbo')+' - ohne Grundbuchsicherung');
+  else if(isTurbo){ KV('Effektiver Jahreszins p.a.', num2(zins+TURBO_EFF_SPREAD)+' %'); KV('Produktvariante', (lastTurbo.variante||'Turbo')+' - ohne Grundbuchsicherung'); }
   else if(isAlt) KV('Zinsbindung', '10 Jahre');
   else KV('Effektiver Jahreszins p.a.', num2(zins+EFF_SPREAD)+' %');
   KV('Monatsrate'+(isBkm?' (konstant)':''), eP(rate));
@@ -3137,14 +3168,14 @@ document.querySelectorAll('#step2 input, #step2 select').forEach(el=>el.addEvent
 
 /* ===================== Adminbereich ===================== */
 const ADMIN_FIELDS = {
-  green: {cls:'g', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',1],['lfzMax','Laufzeit max (Mon.)',1],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['minMiete','Mindestmiete €',10],['verschFaktor','Verschuldung ×Netto',1],['__head','Alter & Grenzen'],['alterMax','Höchstalter',1],['endalterMax','Endalter max',1]], emp:false,
+  green: {cls:'g', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',1],['lfzMax','Laufzeit max (Mon.)',1],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['kgAnsatz','Kindergeld-Ansatz %',5],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['minMiete','Mindestmiete €',10],['verschFaktor','Verschuldung ×Netto',1],['__head','Alter & Grenzen'],['alterMax','Höchstalter',1],['endalterMax','Endalter max',1]], emp:false,
     crit:'<b>Green:</b> nur energetische Maßnahmen. Mindesthaltedauer 1 Jahr. Beschäftigung: Arbeiter, Angestellte, Beamte, Rentner (Azubi nur 2. KN). <b>Unterlagen:</b> 2 Gehaltsnachweise, Kontoauszüge 5 Wochen, Renteninfo, Grundbuch, Kostenvoranschlag.'},
-  alt: {cls:'a', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',6],['lfzMax','Laufzeit max (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1]], emp:true,
-    crit:'<b>Modernisierung (Volksbank):</b> Selbständige nach Prüfung. Eigenmiete voll, HHR-Überschuss ≥ Wert. Bundesweit. <b>Unterlagen:</b> Steuerbescheide 2 J., Selbstauskunft + SCHUFA, Grundbuch &lt; 6 Mon., Eigenmiete-Nachweis, Kostenaufstellung.'},
-  bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['__head','Haushaltsrechnung (Mindestbehalt)'],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['hhrMin','HHR-Überschuss min €',10],['__head','Zuschläge (optional)'],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10]], emp:true,
+  alt: {cls:'a', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['lfzMin','Laufzeit min (Mon.)',6],['lfzMax','Laufzeit max (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['kgAnsatz','Kindergeld-Ansatz %',5],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1]], emp:true,
+    crit:'<b>Modernisierung (VR Bank):</b> <b>keine Selbständigen.</b> Darlehen 50.000–100.000 €, Sollzins 7,34 %. Haushaltsrechnung: 42 % vom Gesamteinkommen inkl. Kindergeld als Lebenshaltung, zzgl. 300 € je Fahrzeug. Eigenmiete voll, HHR-Überschuss ≥ Wert. Bundesweit. <b>Unterlagen:</b> Steuerbescheide 2 J., Selbstauskunft + SCHUFA, Grundbuch &lt; 6 Mon., Eigenmiete-Nachweis, Kostenaufstellung.'},
+  bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['__head','Haushaltsrechnung (Mindestbehalt)'],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['kgAnsatz','Kindergeld-Ansatz %',5],['hhrMin','HHR-Überschuss min €',10],['__head','Zuschläge (optional)'],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10]], emp:true,
     crit:'<b>Blanko BKM („Niederlande"):</b> Favorit für Selbständige (≥ 24 Mon. im Bestand). Mindestbehalt-Modell + 50 %-Belastungsregel. Energetischer Zinsabschlag automatisch. Konstante Rate 13 J 1 M. <b>Unterlagen:</b> Bilanzen/BWA (Selbst.), Steuerbescheide, Kontoauszüge 8 Wochen ab 10k, Grundbuch, Ausweise.'},
-  turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['v1max','Variante 1: Betrag bis €',500],['v1lfz','Variante 1: Laufzeit (Mon.)',6],['v2lfz','Variante 2: Laufzeit (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person €',10],['pausKind','Pauschale je Kind €',10],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['__head','Alter'],['alterMax','Höchstalter',1]], emp:true,
-    crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
+  turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['v1max','Variante 1: Betrag bis €',500],['v1lfz','Variante 1: Laufzeit (Mon.)',6],['v2lfz','Variante 2: Laufzeit (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person € (je weiterer Person)',10],['pausKind','Pauschale je Kind €',10],['kgAnsatz','Kindergeld-Ansatz %',5],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['__head','Alter'],['alterMax','Höchstalter',1]], emp:true,
+    crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> Sollzins 6,00 % · <b>effektiv 7,06 %</b>. Haushaltsrechnung als Kopfpauschale: 870 € für die 1. Person, 220 € für jede weitere Person inkl. Kinder; Kindergeld zählt voll als Einnahme. Keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
 };
 function renderAdmin(){
   const body=$('adminBody'); if(!body) return; let html='';
