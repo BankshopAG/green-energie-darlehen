@@ -425,7 +425,7 @@
         <h2>Wohndarlehen Turbo – Eckdaten</h2>
         <p class="sub">Baufinanzierung für Modernisierung/Renovierung ohne Grundbuchsicherung – die lange Laufzeit senkt die Rate, wenn die Haushaltsrechnung sonst knapp ist. Nur Eigentümer, keine Selbständigen.</p>
         <div class="condbox">
-          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckT_soll">6,00 %</span></div>
+          <div class="c"><span class="l">Sollzins</span><span class="v" id="eckT_soll">5,94 %</span></div>
           <div class="c"><span class="l">Effektivzins</span><span class="v" id="eckT_eff">7,06 %</span></div>
           <div class="c"><span class="l">Betrag</span><span class="v" id="eckT_betrag">5.000 – 75.000 €</span></div>
           <div class="c"><span class="l">Variante 1</span><span class="v">5.000–50.000 € · bis 22 J</span></div>
@@ -677,15 +677,15 @@
         <h2><span class="turbobadge">Letzte Alternative</span> &nbsp;Wohndarlehen Turbo</h2>
         <p class="sub" id="turboReason">Wir schlagen Ihnen das Wohndarlehen Turbo vor – lange Laufzeit, niedrigere Rate.</p>
         <div class="condbox">
-          <div class="c"><span class="l">Sollzins</span><span class="v"><span id="turboZinsV">6,00</span> %</span></div>
+          <div class="c"><span class="l">Sollzins</span><span class="v"><span id="turboZinsV">5,94</span> %</span></div>
           <div class="c"><span class="l">Effektivzins</span><span class="v"><span id="turboEffV">7,06</span> %</span></div>
           <div class="c"><span class="l">Variante 1</span><span class="v">5.000–50.000 € · bis 22 J</span></div>
           <div class="c"><span class="l">Variante 2</span><span class="v">50.000–75.000 € · 15 J</span></div>
           <div class="c"><span class="l">Sicherheit</span><span class="v">ohne Grundbuch</span></div>
         </div>
         <div class="row" style="margin-top:12px">
-          <div class="field"><label>Sollzins p.a. <span class="slider-val" id="turboZinsLbl">6,00 %</span></label>
-            <input type="range" id="turboZins" min="3.0" max="10" step="0.01" value="6.00"></div>
+          <div class="field"><label>Sollzins p.a. <span class="slider-val" id="turboZinsLbl">5,94 % · effektiv 7,06 %</span></label>
+            <input type="range" id="turboZins" min="3.0" max="10" step="0.01" value="5.94"></div>
           <div class="field"><label>Variante <span class="hint">automatisch nach Betrag</span></label>
             <input type="text" id="turboVarD" readonly></div>
         </div>
@@ -1312,7 +1312,7 @@ let TURBO_MIN = 5000, TURBO_MAX = 75000;       // Gesamtrahmen über beide Varia
 let TURBO_V1_MAX = 50000;                       // Variante 1: bis 50.000 €
 let TURBO_V1_LFZ = 264, TURBO_V2_LFZ = 180;    // V1 bis 22 Jahre, V2 15 Jahre
 let TURBO_HHR_MIN = 0;
-let TURBO_EFF_SPREAD = 1.06;                    // Aufschlag Sollzins → Effektivzins (6,00 % → 7,06 %)
+let TURBO_EFF_SPREAD = 1.12;                    // Aufschlag Sollzins → Effektivzins (5,94 % → 7,06 %)
 let TURBO_MAX_ALTER = 60;                       // Beantragung vor Vollendung des 60. Lebensjahres
 let TURBO_ALLOWED = new Set(['angestellte','arbeiter','beamte','rentner']); // KEINE Selbständigen
 
@@ -1332,8 +1332,8 @@ const DEFAULT_CFG = {
     allowed:['angestellte','arbeiter','beamte','rentner','hausfrau'] },
   bkm:   { name:'Blanko-Darlehen (BKM)', zins:7.00, energDisc:0.90, min:5000, max:50000, lfz:157, behaltAllein:1100, behaltVerh:1350, behaltKind:250, belastQuote:50, hhrMin:0, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75,
     allowed:['angestellte','arbeiter','beamte','rentner','selbst','hausfrau'] },
-  // Turbo: Sollzins 6,00 % (Ratenberechnung), effektiv 7,06 %; HHR nach Kopfpauschale 870 € / 220 € je weiterer Person inkl. Kinder
-  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:6.00, eff:7.06, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'pauschale', lebensQuote:40, paus1:870, paus2:220, pausKind:220, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
+  // Turbo: Sollzins 5,94 % (Ratenberechnung), effektiv 7,06 %; HHR nach Kopfpauschale 870 € / 220 € je weiterer Person inkl. Kinder
+  turbo: { name:'Wohndarlehen Turbo (Wüstenrot)', zins:5.94, eff:7.06, min:5000, max:75000, v1max:50000, v1lfz:264, v2lfz:180, hhrMin:0, hhrModell:'pauschale', lebensQuote:40, paus1:870, paus2:220, pausKind:220, kgAnsatz:100, qmSatz:0, autoSatz:0, mietAnsatz:75, alterMax:60,
     allowed:['angestellte','arbeiter','beamte','rentner'] },
   // Produktübergreifende Energie-/Einspeise-Voreinstellungen (Richtwerte, EEG-abhängig – im Admin & Front änderbar)
   energie: { strompreis:0.30, ertragProKwp:950, eigenquote:30, verguetungTeil:8.0, verguetungVoll:12.6, zuschuss:0 }
@@ -1341,7 +1341,7 @@ const DEFAULT_CFG = {
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
 
 // Version der Grundeinstellungen – wird sie erhöht, gelten die neuen Defaults auch bei bereits gespeicherter Admin-Konfiguration
-const CFG_VERSION = 2;
+const CFG_VERSION = 3;
 function loadCfg(){ try{ const s=localStorage.getItem('darlehenCfg'); if(s){ const p=JSON.parse(s);
   if((+p.__v||0) < CFG_VERSION){ localStorage.removeItem('darlehenCfg'); return; }
   ['green','alt','bkm','turbo'].forEach(k=>{ if(p[k]) Object.assign(CFG[k],p[k]); }); if(p.energie) Object.assign(CFG.energie,p.energie); } }catch(e){} }
@@ -3175,7 +3175,7 @@ const ADMIN_FIELDS = {
   bkm: {cls:'b', keys:[['zins','Sollzins % (Basis)',0.01],['energDisc','Energ. Abschlag %',0.05],['min','Betrag min €',500],['max','Betrag max €',500],['lfz','Laufzeit (Mon.)',1],['__head','Haushaltsrechnung (Mindestbehalt)'],['behaltAllein','Mindestbehalt allein €',10],['behaltVerh','Mindestbehalt verh. €',10],['behaltKind','je Kind €',10],['belastQuote','Belastungsgrenze %',1],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['kgAnsatz','Kindergeld-Ansatz %',5],['hhrMin','HHR-Überschuss min €',10],['__head','Zuschläge (optional)'],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10]], emp:true,
     crit:'<b>Blanko BKM („Niederlande"):</b> Favorit für Selbständige (≥ 24 Mon. im Bestand). Mindestbehalt-Modell + 50 %-Belastungsregel. Energetischer Zinsabschlag automatisch. Konstante Rate 13 J 1 M. <b>Unterlagen:</b> Bilanzen/BWA (Selbst.), Steuerbescheide, Kontoauszüge 8 Wochen ab 10k, Grundbuch, Ausweise.'},
   turbo: {cls:'t', keys:[['zins','Sollzins %',0.01],['eff','Effektivzins %',0.01],['min','Betrag min €',500],['max','Betrag max €',500],['v1max','Variante 1: Betrag bis €',500],['v1lfz','Variante 1: Laufzeit (Mon.)',6],['v2lfz','Variante 2: Laufzeit (Mon.)',6],['__head','Haushaltsrechnung'],['__select','hhrModell','Lebenshaltungs-Modell',[['prozent','Prozent (% vom Einkommen)'],['pauschale','Pauschale pro Kopf']]],['hhrMin','HHR-Überschuss min €',10],['lebensQuote','Lebenshaltung % (bei Prozent)',1],['paus1','Pauschale 1. Person €',10],['paus2','Pauschale 2. Person € (je weiterer Person)',10],['pausKind','Pauschale je Kind €',10],['kgAnsatz','Kindergeld-Ansatz %',5],['qmSatz','Eigentum €/m²',0.5],['autoSatz','€/Fahrzeug',10],['mietAnsatz','Mieteinnahmen-Ansatz %',1],['__head','Alter'],['alterMax','Höchstalter',1]], emp:true,
-    crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> Sollzins 6,00 % · <b>effektiv 7,06 %</b>. Haushaltsrechnung als Kopfpauschale: 870 € für die 1. Person, 220 € für jede weitere Person inkl. Kinder; Kindergeld zählt voll als Einnahme. Keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
+    crit:'<b>Wohndarlehen Turbo (Wüstenrot):</b> Sollzins 5,94 % · <b>effektiv 7,06 %</b>. Haushaltsrechnung als Kopfpauschale: 870 € für die 1. Person, 220 € für jede weitere Person inkl. Kinder; Kindergeld zählt voll als Einnahme. Keine Selbständigen, nur Eigentümer, Beantragung vor 60. Lj., Beschäftigung ≥ 6 Mon. Lange Laufzeit senkt die Rate. Ohne Grundbuchsicherung. <b>Unterlagen:</b> Darlehensanfrage, 3 Gehaltsnachweise/Rentenbescheid, Ausweise, Grundbuch, Nachweis Mittelverwendung &gt; 50 %.'}
 };
 function renderAdmin(){
   const body=$('adminBody'); if(!body) return; let html='';
